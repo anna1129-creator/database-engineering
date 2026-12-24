@@ -1,0 +1,33 @@
+{
+  "run_id": 63,
+  "label": "blip-7s-net10",
+  "old_primary": "mysql-3",
+  "blip_s": 7.0,
+  "replica_net_timeout": {
+    "mysql-1": 10,
+    "mysql-2": 10
+  },
+  "replica_io_not_yes_after_s": {},
+  "failover": false,
+  "new_primary": null,
+  "new_writable_after_s": null,
+  "writable_after": [
+    "mysql-3"
+  ],
+  "acked": 2405,
+  "lost": 0,
+  "unknown": 4,
+  "in_doubt_committed": 4,
+  "write_stop_s": 11.02,
+  "client_errors": {
+    "(2013, 'Lost connection to MySQL server during query (timed out)')": 4
+  },
+  "times": {
+    "partition": 1798108256.3887312,
+    "heal": 1798108265.13877,
+    "stonith": null,
+    "gap_start": 1798108256.226644,
+    "gap_end": 1798108267.2486515
+  },
+  "time": "2026-12-24T10:31:33"
+}

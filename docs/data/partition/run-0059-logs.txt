@@ -1,0 +1,380 @@
+mysql-3-1  | 2026-12-24T10:20:35.534911610Z 2026-12-24T10:20:35.534503Z 134 [Warning] [MY-010897] [Repl] Storing MySQL user name or password information in the connection metadata repository is not secure and is therefore not recommended. Please consider using the USER and PASSWORD connection options for START REPLICA; see the 'START REPLICA Syntax' in the MySQL Manual for more information.
+mysql-3-1  | 2026-12-24T10:20:42.299930414Z 2026-12-24T10:20:42.297977Z 134 [ERROR] [MY-010584] [Repl] Replica I/O for channel '': Error reconnecting to source 'repl@mysql-2:3306'. This was attempt 1/8640, with a delay of 5 seconds between attempts. Message: Can't connect to MySQL server on 'mysql-2:3306' (4), Error_code: MY-002003
+mysql-2-1  | 2026-12-24T10:20:26.527833559Z 2026-12-24T10:20:26.527445Z 481 [Warning] [MY-011153] [Repl] Timeout waiting for reply of binlog (file: binlog.000002, pos: 4508155), semi-sync up to file binlog.000002, position 4507842.
+mysql-2-1  | 2026-12-24T10:21:20.148934342Z 2026-12-24T10:21:20.138430Z 0 [ERROR] [MY-013129] [Server] A message intended for a client cannot be sent there as no client-session is attached. Therefore, we're sending the information to the error-log instead: MY-001158 - Got an error reading communication packets
+mysql-2-1  | 2026-12-24T10:21:20.148990868Z 2026-12-24T10:21:20.138537Z 0 [ERROR] [MY-013129] [Server] A message intended for a client cannot be sent there as no client-session is attached. Therefore, we're sending the information to the error-log instead: MY-001158 - Got an error reading communication packets
+mysql-1-1  | 2026-12-24T10:20:35.531396383Z 2026-12-24T10:20:35.530945Z 22 [Warning] [MY-010897] [Repl] Storing MySQL user name or password information in the connection metadata repository is not secure and is therefore not recommended. Please consider using the USER and PASSWORD connection options for START REPLICA; see the 'START REPLICA Syntax' in the MySQL Manual for more information.
+mysql-1-1  | 2026-12-24T10:20:42.311765453Z 2026-12-24T10:20:42.310705Z 22 [ERROR] [MY-010584] [Repl] Replica I/O for channel '': Error reconnecting to source 'repl@mysql-2:3306'. This was attempt 1/8640, with a delay of 5 seconds between attempts. Message: Can't connect to MySQL server on 'mysql-2:3306' (4), Error_code: MY-002003
+mysql-1-1  | 2026-12-24T10:20:42.696102710Z 2026-12-24T10:20:42.694411Z 114 [Warning] [MY-010897] [Repl] Storing MySQL user name or password information in the connection metadata repository is not secure and is therefore not recommended. Please consider using the USER and PASSWORD connection options for START REPLICA; see the 'START REPLICA Syntax' in the MySQL Manual for more information.
+mysql-1-1  | 2026-12-24T10:20:44.982086087Z 2026-12-24T10:20:44.979722Z 114 [ERROR] [MY-010584] [Repl] Replica I/O for channel '': Error connecting to source 'repl@mysql-2:3306'. This was attempt 1/8640, with a delay of 5 seconds between attempts. Message: Can't connect to MySQL server on 'mysql-2:3306' (4), Error_code: MY-002003
+mysql-1-1  | 2026-12-24T10:20:44.991041423Z 2026-12-24T10:20:44.990346Z 124 [System] [MY-010597] [Repl] 'CHANGE REPLICATION SOURCE TO FOR CHANNEL '' executed'. Previous state source_host='mysql-2', source_port= 3306, source_log_file='binlog.000002', source_log_pos= 4507529, source_bind=''. New state source_host='mysql-3', source_port= 3306, source_log_file='', source_log_pos= 4, source_bind=''.
+mysql-1-1  | 2026-12-24T10:20:45.045497147Z 2026-12-24T10:20:45.044410Z 129 [Warning] [MY-010897] [Repl] Storing MySQL user name or password information in the connection metadata repository is not secure and is therefore not recommended. Please consider using the USER and PASSWORD connection options for START REPLICA; see the 'START REPLICA Syntax' in the MySQL Manual for more information.
+mysql-1-1  | 2026-12-24T10:20:45.948773676Z 2026-12-24T10:20:45.945643Z 129 [System] [MY-014002] [Repl] Replica receiver thread for channel '': connected to source 'repl@mysql-3:3306' with server_uuid=2c0602f9-fe5a-11f1-bb71-a24354a49a62, server_id=3. Starting GTID-based replication.
+proxysql-1  | 2026-12-24T10:20:16.548635315Z 2026-12-24 10:20:16 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:45256 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:21.818186280Z 2026-12-24 10:20:21 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:55512 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:26.436474624Z 2026-12-24 10:20:26 MySQL_Monitor.cpp:9292:monitor_read_only_process_ready_tasks(): [ERROR] Timeout on read_only check for mysql-2:3306 after 805ms. If the server is overload, increase mysql-monitor_read_only_timeout.
+proxysql-1  | 2026-12-24T10:20:26.446979829Z 2026-12-24 10:20:26 MySQL_Monitor.cpp:9790:monitor_replication_lag_process_ready_tasks(): [ERROR] Timeout on replication lag health check for mysql-2:3306 after 808ms. If the server is overload, increase mysql-monitor_replication_lag_timeout.
+proxysql-1  | 2026-12-24T10:20:27.041057989Z 2026-12-24 10:20:27 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:55518 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:27.645534311Z 2026-12-24 10:20:27 MySQL_Monitor.cpp:1758:monitor_read_only_thread(): [ERROR] Timeout on read_only check for mysql-2:3306 after 1005ms. Unable to create a connection. If the server is overload, increase mysql-monitor_connect_timeout. Error: timeout on creating new connection: Can't connect to server on '172.30.0.130' (110).
+proxysql-1  | 2026-12-24T10:20:28.647907786Z 2026-12-24 10:20:28 MySQL_Monitor.cpp:1758:monitor_read_only_thread(): [ERROR] Timeout on read_only check for mysql-2:3306 after 1007ms. Unable to create a connection. If the server is overload, increase mysql-monitor_connect_timeout. Error: timeout on creating new connection: Can't connect to server on '172.30.0.130' (110).
+proxysql-1  | 2026-12-24T10:20:28.648035659Z 2026-12-24 10:20:28 MySQL_Monitor.cpp:1976:monitor_read_only_thread(): [ERROR] Server mysql-2:3306 missed 3 read_only checks. Assuming read_only=1
+proxysql-1  | 2026-12-24T10:20:28.648051406Z 2026-12-24 10:20:28 [INFO] Server 'mysql-2:3306' found with 'read_only=1', but not found as reader
+proxysql-1  | 2026-12-24T10:20:28.648060559Z 2026-12-24 10:20:28 [INFO] Creating new server in HG 20 : mysql-2:3306 , gtid_port=0, weight=1, status=0
+proxysql-1  | 2026-12-24T10:20:28.648070280Z 2026-12-24 10:20:28 MySQL_HostGroups_Manager.cpp:8791:remove_HGM(): [WARNING] Removed server at address 0x7bff668f3100, hostgroup 10, address mysql-2 port 3306. Setting status OFFLINE HARD and immediately dropping all free connections. Used connections will be dropped when trying to use them
+proxysql-1  | 2026-12-24T10:20:28.648524205Z 2026-12-24 10:20:28 [INFO] Regenerating table 'mysql_servers' due to actions on server 'mysql-2:3306'
+proxysql-1  | 2026-12-24T10:20:28.648584040Z 2026-12-24 10:20:28 [INFO] Dumping current MySQL Servers structures for hostgroup ALL
+proxysql-1  | 2026-12-24T10:20:28.648600258Z HID: 20 , address: mysql-3 , port: 3306 , gtid_port: 0 , weight: 1 , status: ONLINE , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:28.648666840Z HID: 20 , address: mysql-1 , port: 3306 , gtid_port: 0 , weight: 1 , status: ONLINE , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:28.648680104Z HID: 20 , address: mysql-2 , port: 3306 , gtid_port: 0 , weight: 1 , status: ONLINE , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:28.648694126Z HID: 10 , address: mysql-2 , port: 3306 , gtid_port: 0 , weight: 1 , status: OFFLINE_HARD , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:28.649187829Z 2026-12-24 10:20:28 [INFO] Dumping mysql_servers: ALL
+proxysql-1  | 2026-12-24T10:20:28.649217140Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:28.649226799Z | hid | hostname | port | gtid | weight | status | cmp | max_conns | max_lag | ssl | max_lat | comment | mem_pointer     |
+proxysql-1  | 2026-12-24T10:20:28.649234531Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:28.649241487Z | 20  | mysql-3  | 3306 | 0    | 1      | 0      | 0   | 1000      | 5       | 1   | 0       | db      | 136336924689216 |
+proxysql-1  | 2026-12-24T10:20:28.649257621Z | 10  | mysql-2  | 3306 | 0    | 1      | 3      | 0   | 1000      | 5       | 1   | 0       | db      | 136336867537152 |
+proxysql-1  | 2026-12-24T10:20:28.649347661Z | 20  | mysql-2  | 3306 | 0    | 1      | 0      | 0   | 1000      | 5       | 1   | 0       | db      | 136336835606272 |
+proxysql-1  | 2026-12-24T10:20:28.649357132Z | 20  | mysql-1  | 3306 | 0    | 1      | 0      | 0   | 1000      | 5       | 1   | 0       | db      | 136336816698688 |
+proxysql-1  | 2026-12-24T10:20:28.649443942Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:28.649447805Z 2026-12-24 10:20:28 [INFO] Checksum for table mysql_servers is 0xBD8C016053E1E8C8
+proxysql-1  | 2026-12-24T10:20:29.043124020Z 2026-12-24 10:20:29 MySQL_Session.cpp:7066:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [ERROR] Detected an offline server during query: mysql-2, 3306, session_id:46
+proxysql-1  | 2026-12-24T10:20:29.043181070Z 2026-12-24 10:20:29 MySQL_Session.cpp:7078:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [WARNING] Retrying query.
+proxysql-1  | 2026-12-24T10:20:29.043189138Z 2026-12-24 10:20:29 MyHGC.cpp:324:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available! Checking servers shunned for more than 1 second
+proxysql-1  | 2026-12-24T10:20:29.043195700Z 2026-12-24 10:20:29 MySQL_Session.cpp:7066:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [ERROR] Detected an offline server during query: mysql-2, 3306, session_id:45
+proxysql-1  | 2026-12-24T10:20:29.043202745Z 2026-12-24 10:20:29 MySQL_Session.cpp:7078:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [WARNING] Retrying query.
+proxysql-1  | 2026-12-24T10:20:29.527014532Z 2026-12-24 10:20:29 MySQL_Session.cpp:7066:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [ERROR] Detected an offline server during query: mysql-2, 3306, session_id:43
+proxysql-1  | 2026-12-24T10:20:29.527209916Z 2026-12-24 10:20:29 MySQL_Session.cpp:7078:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [WARNING] Retrying query.
+proxysql-1  | 2026-12-24T10:20:29.527245142Z 2026-12-24 10:20:29 MySQL_Session.cpp:7066:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [ERROR] Detected an offline server during query: mysql-2, 3306, session_id:44
+proxysql-1  | 2026-12-24T10:20:29.527249094Z 2026-12-24 10:20:29 MySQL_Session.cpp:7078:handler_ProcessingQueryError_CheckBackendConnectionStatus(): [WARNING] Retrying query.
+proxysql-1  | 2026-12-24T10:20:30.608985577Z 2026-12-24 10:20:30 MySQL_Monitor.cpp:1758:monitor_read_only_thread(): [ERROR] Timeout on read_only check for mysql-2:3306 after 994ms. Unable to create a connection. If the server is overload, increase mysql-monitor_connect_timeout. Error: timeout on creating new connection: Can't connect to server on '172.30.0.130' (110).
+proxysql-1  | 2026-12-24T10:20:30.609441733Z 2026-12-24 10:20:30 MySQL_Monitor.cpp:1976:monitor_read_only_thread(): [ERROR] Server mysql-2:3306 missed 3 read_only checks. Assuming read_only=1
+proxysql-1  | 2026-12-24T10:20:31.006010305Z 2026-12-24 10:20:31 MyHGC.cpp:324:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available! Checking servers shunned for more than 1 second
+proxysql-1  | 2026-12-24T10:20:31.613154003Z 2026-12-24 10:20:31 MySQL_Monitor.cpp:1758:monitor_read_only_thread(): [ERROR] Timeout on read_only check for mysql-2:3306 after 988ms. Unable to create a connection. If the server is overload, increase mysql-monitor_connect_timeout. Error: timeout on creating new connection: Can't connect to server on '172.30.0.130' (110).
+proxysql-1  | 2026-12-24T10:20:31.613345785Z 2026-12-24 10:20:31 MySQL_Monitor.cpp:1976:monitor_read_only_thread(): [ERROR] Server mysql-2:3306 missed 3 read_only checks. Assuming read_only=1
+proxysql-1  | 2026-12-24T10:20:32.263714810Z 2026-12-24 10:20:32 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:53190 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:33.007009059Z 2026-12-24 10:20:33 MyHGC.cpp:324:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available! Checking servers shunned for more than 1 second
+proxysql-1  | 2026-12-24T10:20:33.632551512Z 2026-12-24 10:20:33 MySQL_Monitor.cpp:1758:monitor_read_only_thread(): [ERROR] Timeout on read_only check for mysql-2:3306 after 992ms. Unable to create a connection. If the server is overload, increase mysql-monitor_connect_timeout. Error: timeout on creating new connection: Can't connect to server on '172.30.0.130' (110).
+proxysql-1  | 2026-12-24T10:20:33.632964442Z 2026-12-24 10:20:33 MySQL_Monitor.cpp:1976:monitor_read_only_thread(): [ERROR] Server mysql-2:3306 missed 3 read_only checks. Assuming read_only=1
+proxysql-1  | 2026-12-24T10:20:34.635343630Z 2026-12-24 10:20:34 MySQL_Monitor.cpp:1758:monitor_read_only_thread(): [ERROR] Timeout on read_only check for mysql-2:3306 after 994ms. Unable to create a connection. If the server is overload, increase mysql-monitor_connect_timeout. Error: timeout on creating new connection: Can't connect to server on '172.30.0.130' (110).
+proxysql-1  | 2026-12-24T10:20:34.635979257Z 2026-12-24 10:20:34 MySQL_Monitor.cpp:1976:monitor_read_only_thread(): [ERROR] Server mysql-2:3306 missed 3 read_only checks. Assuming read_only=1
+proxysql-1  | 2026-12-24T10:20:34.643431847Z 2026-12-24 10:20:34 MySQL_Monitor.cpp:3446:monitor_ping(): [ERROR] Server mysql-2:3306 missed 3 heartbeats, shunning it and killing all the connections. Disabling other checks until the node comes back online.
+proxysql-1  | 2026-12-24T10:20:35.002133216Z 2026-12-24 10:20:35 MyHGC.cpp:324:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available! Checking servers shunned for more than 1 second
+proxysql-1  | 2026-12-24T10:20:35.522891040Z 2026-12-24 10:20:35 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:38710 , user 'app' , hostgroup 10 , connection 0
+proxysql-1  | 2026-12-24T10:20:35.526150297Z 2026-12-24 10:20:35 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:38742 , user 'app' , hostgroup 10 , connection 0
+proxysql-1  | 2026-12-24T10:20:35.531380521Z 2026-12-24 10:20:35 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:38718 , user 'app' , hostgroup 10 , connection 0
+proxysql-1  | 2026-12-24T10:20:35.535008946Z 2026-12-24 10:20:35 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:38734 , user 'app' , hostgroup 10 , connection 0
+proxysql-1  | 2026-12-24T10:20:35.673696520Z 2026-12-24 10:20:35 MySQL_Monitor.cpp:1758:monitor_read_only_thread(): [ERROR] Timeout on read_only check for mysql-2:3306 after 996ms. Unable to create a connection. If the server is overload, increase mysql-monitor_connect_timeout. Error: timeout on creating new connection: Can't connect to server on '172.30.0.130' (110).
+proxysql-1  | 2026-12-24T10:20:35.674271389Z 2026-12-24 10:20:35 MySQL_Monitor.cpp:1976:monitor_read_only_thread(): [ERROR] Server mysql-2:3306 missed 3 read_only checks. Assuming read_only=1
+proxysql-1  | 2026-12-24T10:20:35.691112801Z 2026-12-24 10:20:35 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:35.691147951Z 2026-12-24 10:20:35 MySQL_HostGroups_Manager.cpp:3300:replication_lag_action_inner(): [WARNING] Shunning server mysql-3:3306 from HG 20 with replication lag of 60 second, count number: '1'
+proxysql-1  | 2026-12-24T10:20:35.691151997Z 2026-12-24 10:20:35 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:35.691155229Z 2026-12-24 10:20:35 MySQL_HostGroups_Manager.cpp:3300:replication_lag_action_inner(): [WARNING] Shunning server mysql-1:3306 from HG 20 with replication lag of 60 second, count number: '1'
+proxysql-1  | 2026-12-24T10:20:36.696140973Z 2026-12-24 10:20:36 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:36.696192714Z 2026-12-24 10:20:36 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:37.005940277Z 2026-12-24 10:20:37 MyHGC.cpp:324:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available! Checking servers shunned for more than 1 second
+proxysql-1  | 2026-12-24T10:20:37.476739598Z 2026-12-24 10:20:37 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:53204 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:37.700151321Z 2026-12-24 10:20:37 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:37.700189316Z 2026-12-24 10:20:37 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:37.947327405Z 2026-12-24 10:20:37 [INFO] Received SAVE MYSQL SERVERS FROM RUNTIME command
+proxysql-1  | 2026-12-24T10:20:37.947388069Z 2026-12-24 10:20:37 [INFO] Dumping current MySQL Servers structures for hostgroup ALL
+proxysql-1  | 2026-12-24T10:20:37.947396268Z HID: 20 , address: mysql-3 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.947408629Z HID: 20 , address: mysql-1 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.947417971Z HID: 20 , address: mysql-2 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.949584838Z 2026-12-24 10:20:37 [INFO] Dumping mysql_servers: ALL
+proxysql-1  | 2026-12-24T10:20:37.949731307Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.949746913Z | hid | hostname | port | gtid | weight | status | cmp | max_conns | max_lag | ssl | max_lat | comment | mem_pointer     |
+proxysql-1  | 2026-12-24T10:20:37.949755202Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.949761829Z | 20  | mysql-3  | 3306 | 0    | 1      | 4      | 0   | 1000      | 5       | 1   | 0       | db      | 136336924689216 |
+proxysql-1  | 2026-12-24T10:20:37.949767998Z | 20  | mysql-2  | 3306 | 0    | 1      | 1      | 0   | 1000      | 5       | 1   | 0       | db      | 136336835606272 |
+proxysql-1  | 2026-12-24T10:20:37.949773613Z | 20  | mysql-1  | 3306 | 0    | 1      | 4      | 0   | 1000      | 5       | 1   | 0       | db      | 136336816698688 |
+proxysql-1  | 2026-12-24T10:20:37.949779339Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.950953823Z 2026-12-24 10:20:37 [INFO] Received LOAD MYSQL SERVERS TO RUNTIME command
+proxysql-1  | 2026-12-24T10:20:37.951930783Z 2026-12-24 10:20:37 [INFO] Generating runtime mysql servers and mysql servers v2 records.
+proxysql-1  | 2026-12-24T10:20:37.953862357Z 2026-12-24 10:20:37 [INFO] Dumping current MySQL Servers structures for hostgroup ALL
+proxysql-1  | 2026-12-24T10:20:37.953905247Z HID: 20 , address: mysql-3 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.953909443Z HID: 20 , address: mysql-1 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.953912597Z HID: 20 , address: mysql-2 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.953916129Z 2026-12-24 10:20:37 [INFO] Dumping mysql_servers: ALL
+proxysql-1  | 2026-12-24T10:20:37.953918690Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.953921809Z | hid | hostname | port | gtid | weight | status | cmp | max_conns | max_lag | ssl | max_lat | comment | mem_pointer     |
+proxysql-1  | 2026-12-24T10:20:37.953943524Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.953946811Z | 20  | mysql-3  | 3306 | 0    | 1      | 4      | 0   | 1000      | 5       | 1   | 0       | db      | 136336924689216 |
+proxysql-1  | 2026-12-24T10:20:37.953949514Z | 20  | mysql-2  | 3306 | 0    | 1      | 1      | 0   | 1000      | 5       | 1   | 0       | db      | 136336835606272 |
+proxysql-1  | 2026-12-24T10:20:37.953952125Z | 20  | mysql-1  | 3306 | 0    | 1      | 4      | 0   | 1000      | 5       | 1   | 0       | db      | 136336816698688 |
+proxysql-1  | 2026-12-24T10:20:37.953954750Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.953957452Z 2026-12-24 10:20:37 [INFO] Dumping mysql_servers_incoming
+proxysql-1  | 2026-12-24T10:20:37.953960064Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:20:37.953962964Z | hostgroup_id | hostname | port | gtid_port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment |
+proxysql-1  | 2026-12-24T10:20:37.953967169Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:20:37.953969997Z | 20           | mysql-1  | 3306 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:20:37.953972816Z | 20           | mysql-2  | 3306 | 0         | 1      | 3      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:20:37.953975648Z | 20           | mysql-3  | 3306 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:20:37.953978583Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:20:37.953981439Z 2026-12-24 10:20:37 [INFO] Dumping mysql_servers LEFT JOIN mysql_servers_incoming
+proxysql-1  | 2026-12-24T10:20:37.953984338Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:20:37.953987069Z | mem_pointer | hostgroup_id | hostname | port |
+proxysql-1  | 2026-12-24T10:20:37.953989557Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:20:37.953994744Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:20:37.953997652Z 2026-12-24 10:20:37 [INFO] Dumping mysql_servers JOIN mysql_servers_incoming
+proxysql-1  | 2026-12-24T10:20:37.954001746Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-----------------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:20:37.954006111Z | hostgroup_id | hostname | port | gtid_port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment | mem_pointer     | gtid_port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment |
+proxysql-1  | 2026-12-24T10:20:37.954013007Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-----------------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:20:37.954016922Z | 20           | mysql-3  | 3306 | 0         | 1      | 4      | 0           | 1000            | 5                   | 1       | 0              | db      | 136336924689216 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:20:37.954020604Z | 20           | mysql-2  | 3306 | 0         | 1      | 1      | 0           | 1000            | 5                   | 1       | 0              | db      | 136336835606272 | 0         | 1      | 3      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:20:37.954024042Z | 20           | mysql-1  | 3306 | 0         | 1      | 4      | 0           | 1000            | 5                   | 1       | 0              | db      | 136336816698688 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:20:37.954027290Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-----------------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:20:37.954030675Z 2026-12-24 10:20:37 [INFO] Changing status for server 20:mysql-2:3306 (mysql-2:3306) from 1 (1) to 3
+proxysql-1  | 2026-12-24T10:20:37.954033470Z 2026-12-24 10:20:37 [INFO] New mysql_replication_hostgroups table
+proxysql-1  | 2026-12-24T10:20:37.954036067Z writer_hostgroup: 10 , reader_hostgroup: 20, check_type read_only, comment: mysql-ha
+proxysql-1  | 2026-12-24T10:20:37.954038870Z 2026-12-24 10:20:37 [INFO] New mysql_group_replication_hostgroups table
+proxysql-1  | 2026-12-24T10:20:37.954778363Z 2026-12-24 10:20:37 [INFO] New mysql_galera_hostgroups table
+proxysql-1  | 2026-12-24T10:20:37.955993824Z 2026-12-24 10:20:37 [INFO] New mysql_aws_aurora_hostgroups table
+proxysql-1  | 2026-12-24T10:20:37.956013415Z 2026-12-24 10:20:37 [INFO] New mysql_aws_rds_bgd_hostgroups table
+proxysql-1  | 2026-12-24T10:20:37.956016504Z 2026-12-24 10:20:37 [INFO] New mysql_hostgroup_attributes table
+proxysql-1  | 2026-12-24T10:20:37.956733212Z 2026-12-24 10:20:37 [INFO] New mysql_servers_ssl_params table
+proxysql-1  | 2026-12-24T10:20:37.956760142Z 2026-12-24 10:20:37 [INFO] Checksum for table mysql_servers_v2 is 0x6BDC1F403F146E27
+proxysql-1  | 2026-12-24T10:20:37.957854124Z 2026-12-24 10:20:37 [INFO] Checksum for table mysql_replication_hostgroups is 0x89F6CF1F409EE840
+proxysql-1  | 2026-12-24T10:20:37.957912893Z 2026-12-24 10:20:37 [INFO] New computed global checksum for 'mysql_servers_v2' is '0xA0794237364FE9EF'
+proxysql-1  | 2026-12-24T10:20:37.958026379Z 2026-12-24 10:20:37 [INFO] Dumping current MySQL Servers structures for hostgroup ALL
+proxysql-1  | 2026-12-24T10:20:37.958078210Z HID: 20 , address: mysql-3 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.958336155Z HID: 20 , address: mysql-1 , port: 3306 , gtid_port: 0 , weight: 1 , status: SHUNNED , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.958359594Z HID: 20 , address: mysql-2 , port: 3306 , gtid_port: 0 , weight: 1 , status: OFFLINE_HARD , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:37.958366858Z 2026-12-24 10:20:37 [INFO] Dumping mysql_servers: ALL
+proxysql-1  | 2026-12-24T10:20:37.958376501Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.958385915Z | hid | hostname | port | gtid | weight | status | cmp | max_conns | max_lag | ssl | max_lat | comment | mem_pointer     |
+proxysql-1  | 2026-12-24T10:20:37.958392368Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.958398433Z | 20  | mysql-3  | 3306 | 0    | 1      | 4      | 0   | 1000      | 5       | 1   | 0       | db      | 136336924689216 |
+proxysql-1  | 2026-12-24T10:20:37.958406765Z | 20  | mysql-2  | 3306 | 0    | 1      | 3      | 0   | 1000      | 5       | 1   | 0       | db      | 136336835606272 |
+proxysql-1  | 2026-12-24T10:20:37.958413589Z | 20  | mysql-1  | 3306 | 0    | 1      | 4      | 0   | 1000      | 5       | 1   | 0       | db      | 136336816698688 |
+proxysql-1  | 2026-12-24T10:20:37.958419423Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:37.958433305Z 2026-12-24 10:20:37 [INFO] Checksum for table mysql_servers is 0x6BDC1F403F146E27
+proxysql-1  | 2026-12-24T10:20:37.958441463Z 2026-12-24 10:20:37 [INFO] Rebuilding 'Hostgroup_Manager_Mapping' due to checksums change - mysql_servers { old: 0x53E1E8C8BD8C0160, new: 0x3F146E276BDC1F40 }, mysql_replication_hostgroups { old:0x89F6CF1F409EE840, new:0x89F6CF1F409EE840 }
+proxysql-1  | 2026-12-24T10:20:37.960040583Z 2026-12-24 10:20:37 [INFO] MySQL_HostGroups_Manager::commit() locked for 8ms
+proxysql-1  | 2026-12-24T10:20:37.960378164Z 2026-12-24 10:20:37 [INFO] Received SAVE MYSQL SERVERS TO DISK command
+proxysql-1  | 2026-12-24T10:20:38.701411674Z 2026-12-24 10:20:38 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:38.701449834Z 2026-12-24 10:20:38 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:39.006146790Z 2026-12-24 10:20:39 MyHGC.cpp:572:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available!
+proxysql-1  | 2026-12-24T10:20:39.702495571Z 2026-12-24 10:20:39 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:39.702546638Z 2026-12-24 10:20:39 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:40.703860486Z 2026-12-24 10:20:40 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:40.704021321Z 2026-12-24 10:20:40 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:41.002291224Z 2026-12-24 10:20:41 MyHGC.cpp:572:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available!
+proxysql-1  | 2026-12-24T10:20:41.704320131Z 2026-12-24 10:20:41 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:41.704375680Z 2026-12-24 10:20:41 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:42.717232813Z 2026-12-24 10:20:42 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:44688 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:42.976193201Z 2026-12-24 10:20:42 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-3:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:42.976256358Z 2026-12-24 10:20:42 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:43.006468120Z 2026-12-24 10:20:43 MyHGC.cpp:572:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available!
+proxysql-1  | 2026-12-24T10:20:43.702362409Z 2026-12-24 10:20:43 MySQL_HostGroups_Manager.cpp:3325:replication_lag_action_inner(): [WARNING] Re-enabling server mysql-3:3306 from HG 20 with replication lag of -2 second
+proxysql-1  | 2026-12-24T10:20:43.702404699Z 2026-12-24 10:20:43 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:44.702295138Z 2026-12-24 10:20:44 MySQL_HostGroups_Manager.cpp:3282:replication_lag_action_inner(): [ERROR] Replication lag on server mysql-1:3306 is NULL, using value 60
+proxysql-1  | 2026-12-24T10:20:45.006839914Z 2026-12-24 10:20:45 MyHGC.cpp:572:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available!
+proxysql-1  | 2026-12-24T10:20:45.733431395Z 2026-12-24 10:20:45 MySQL_Session.cpp:4468:handler_again___status_CONNECTING_SERVER(): [ERROR] Max connect timeout reached while reaching hostgroup 10 after 10000ms . HG status: []
+proxysql-1  | 2026-12-24T10:20:45.739802166Z 2026-12-24 10:20:45 MySQL_Session.cpp:4468:handler_again___status_CONNECTING_SERVER(): [ERROR] Max connect timeout reached while reaching hostgroup 10 after 10000ms . HG status: []
+proxysql-1  | 2026-12-24T10:20:45.747033317Z 2026-12-24 10:20:45 MySQL_Session.cpp:4468:handler_again___status_CONNECTING_SERVER(): [ERROR] Max connect timeout reached while reaching hostgroup 10 after 10000ms . HG status: []
+proxysql-1  | 2026-12-24T10:20:45.748442521Z 2026-12-24 10:20:45 MySQL_Session.cpp:4468:handler_again___status_CONNECTING_SERVER(): [ERROR] Max connect timeout reached while reaching hostgroup 10 after 10001ms . HG status: []
+proxysql-1  | 2026-12-24T10:20:45.876422638Z 2026-12-24 10:20:45 MySQL_HostGroups_Manager.cpp:3325:replication_lag_action_inner(): [WARNING] Re-enabling server mysql-1:3306 from HG 20 with replication lag of 0 second
+proxysql-1  | 2026-12-24T10:20:47.006436535Z 2026-12-24 10:20:47 MyHGC.cpp:572:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available!
+proxysql-1  | 2026-12-24T10:20:48.089721050Z 2026-12-24 10:20:48 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:44704 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:49.006115969Z 2026-12-24 10:20:49 MyHGC.cpp:572:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available!
+proxysql-1  | 2026-12-24T10:20:51.022853140Z 2026-12-24 10:20:51 MyHGC.cpp:572:get_random_MySrvC(): [ERROR] Hostgroup 10 has no servers available!
+proxysql-1  | 2026-12-24T10:20:51.683505990Z 2026-12-24 10:20:51 [INFO] Server 'mysql-3:3306' found with 'read_only=0', but not found as writer
+proxysql-1  | 2026-12-24T10:20:51.683570669Z 2026-12-24 10:20:51 [INFO] Creating new server in HG 10 : mysql-3:3306 , gtid_port=0, weight=1, status=0
+proxysql-1  | 2026-12-24T10:20:51.683578369Z 2026-12-24 10:20:51 [INFO] Regenerating table 'mysql_servers' due to actions on server 'mysql-3:3306'
+proxysql-1  | 2026-12-24T10:20:51.683584043Z 2026-12-24 10:20:51 MySQL_HostGroups_Manager.cpp:8791:remove_HGM(): [WARNING] Removed server at address 0x7bff69f74340, hostgroup 20, address mysql-3 port 3306. Setting status OFFLINE HARD and immediately dropping all free connections. Used connections will be dropped when trying to use them
+proxysql-1  | 2026-12-24T10:20:51.683595325Z 2026-12-24 10:20:51 [INFO] Regenerating table 'mysql_servers' after applying writer placement for server 'mysql-3:3306'
+proxysql-1  | 2026-12-24T10:20:51.683877918Z 2026-12-24 10:20:51 [INFO] Dumping current MySQL Servers structures for hostgroup ALL
+proxysql-1  | 2026-12-24T10:20:51.683896918Z HID: 20 , address: mysql-1 , port: 3306 , gtid_port: 0 , weight: 1 , status: ONLINE , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:51.683900502Z HID: 10 , address: mysql-3 , port: 3306 , gtid_port: 0 , weight: 1 , status: ONLINE , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1  | 2026-12-24T10:20:51.683903751Z 2026-12-24 10:20:51 [INFO] Dumping mysql_servers: ALL
+proxysql-1  | 2026-12-24T10:20:51.683906461Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:51.683909170Z | hid | hostname | port | gtid | weight | status | cmp | max_conns | max_lag | ssl | max_lat | comment | mem_pointer     |
+proxysql-1  | 2026-12-24T10:20:51.683912157Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:51.683914920Z | 20  | mysql-1  | 3306 | 0    | 1      | 0      | 0   | 1000      | 5       | 1   | 0       | db      | 136336816698688 |
+proxysql-1  | 2026-12-24T10:20:51.683917602Z | 10  | mysql-3  | 3306 | 0    | 1      | 0      | 0   | 1000      | 5       | 1   | 0       | db      | 136336916434112 |
+proxysql-1  | 2026-12-24T10:20:51.683920264Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1  | 2026-12-24T10:20:51.683922927Z 2026-12-24 10:20:51 [INFO] Checksum for table mysql_servers is 0x146DC46BFE6F9B64
+proxysql-1  | 2026-12-24T10:20:52.689876149Z 2026-12-24 10:20:52 [INFO] read_only_action_v2() detected RO=0 on server mysql-3:3306 for the first time after commit(), but no need to reconfigure
+proxysql-1  | 2026-12-24T10:20:53.638564527Z 2026-12-24 10:20:53 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:55466 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:20:58.953194880Z 2026-12-24 10:20:58 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:55472 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:21:04.459782684Z 2026-12-24 10:21:04 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:33212 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:21:09.884219552Z 2026-12-24 10:21:09 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:33224 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:21:15.421922624Z 2026-12-24 10:21:15 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:46018 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:21:21.093491861Z 2026-12-24 10:21:21 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:33900 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:21:26.424016780Z 2026-12-24 10:21:26 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:33916 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1  | 2026-12-24T10:21:28.839048384Z 2026-12-24 10:21:28 [INFO] Using OpenSSL version: OpenSSL 3.5.10 1 Dec 2026
+proxysql-1  | 2026-12-24T10:21:28.849678444Z 2026-12-24 10:21:28 [INFO] Using config file /etc/proxysql.cnf
+proxysql-1  | 2026-12-24T10:21:28.849826747Z 2026-12-24 10:21:28 [INFO] Using jemalloc with MALLOC_CONF: config.xmalloc:1, lg_tcache_max:16, opt.prof_accum:1, opt.prof_leak:1, opt.lg_prof_sample:20, opt.lg_prof_interval:30, rc:0
+proxysql-1  | 2026-12-24T10:21:28.849841268Z 2026-12-24 10:21:28 [INFO] Current RLIMIT_NOFILE: 1024
+proxysql-1  | 2026-12-24T10:21:28.849849475Z 2026-12-24 10:21:28 main.cpp:3125:main(): [ERROR] Current RLIMIT_NOFILE is very low: 1024 .  Tune RLIMIT_NOFILE correctly before running ProxySQL
+proxysql-1  | 2026-12-24T10:21:28.849857919Z 2026-12-24 10:21:28 main.cpp:3132:main(): [WARNING] Automatically setting RLIMIT_NOFILE to 102400
+proxysql-1  | 2026-12-24T10:21:28.856447622Z 2026-12-24 10:21:28 [INFO] SSL keys/certificates found in datadir (/var/lib/proxysql): loading them.
+proxysql-1  | 2026-12-24T10:21:28.914260279Z 2026-12-24 10:21:28 [INFO] ProxySQL version 3.1.14-309-g31ed9cc
+proxysql-1  | 2026-12-24T10:21:28.914321141Z 2026-12-24 10:21:28 [INFO] Detected OS: Linux proxysql 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64
+proxysql-1  | 2026-12-24T10:21:28.914331621Z 2026-12-24 10:21:28 [INFO] ProxySQL SHA1 checksum: ae1ddef99294d0dd9b6b3eff4523ffa72730db8f
+proxysql-1  | 2026-12-24T10:21:28.914339270Z 2026-12-24 10:21:28 [INFO] SSL keys/certificates found in datadir (/var/lib/proxysql): loading them.
+proxysql-1  | 2026-12-24T10:21:28.921399726Z Standard ProxySQL MySQL Logger rev. 2.5.0421 -- MySQL_Logger.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:28.922361957Z Standard ProxySQL PgSQL Logger rev. 2.5.0421 -- PgSQL_Logger.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:28.932950287Z Standard ProxySQL Cluster rev. 0.4.0906 -- ProxySQL_Cluster.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:28.934839920Z Standard ProxySQL Statistics rev. 1.4.1027 -- ProxySQL_Statistics.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:28.992117765Z 2026-12-24 10:21:28 [INFO] Using UUID from database: f98083f0-3094-43a2-b561-400860d7c740
+proxysql-1  | 2026-12-24T10:21:28.996976872Z 2026-12-24 10:21:28 [INFO] Ignoring configuration file at /etc/proxysql.cnf
+proxysql-1  | 2026-12-24T10:21:28.997011908Z 2026-12-24 10:21:28 [INFO] Loading configuration from the config DB (/var/lib/proxysql/proxysql.db) as it has higher precedence over the config file.
+proxysql-1  | 2026-12-24T10:21:28.997019437Z 2026-12-24 10:21:28 [INFO] NOTE: Changes to /etc/proxysql.cnf will be ignored while the config DB exists. For more information, refer: https://proxysql.com/documentation/configuring-proxysql
+proxysql-1  | 2026-12-24T10:21:28.999034739Z 2026-12-24 10:21:28 [INFO] Computed checksum for 'LOAD ADMIN VARIABLES TO RUNTIME' was '0x7C8030007A07CBF9', with epoch '1798107688'
+proxysql-1  | 2026-12-24T10:21:29.177434200Z 2026-12-24 10:21:29 [INFO] Computed checksum for 'LOAD MYSQL VARIABLES TO RUNTIME' was '0x8FF08A15E5325871', with epoch '1798107689'
+proxysql-1  | 2026-12-24T10:21:29.180568826Z 2026-12-24 10:21:29 [INFO] Computed checksum for 'LOAD PGSQL VARIABLES TO RUNTIME' was '0xC313FF455907FDBE', with epoch '1798107689'
+proxysql-1  | 2026-12-24T10:21:29.182119581Z Standard ProxySQL Admin rev. 2.0.6.0805 -- ProxySQL_Admin.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.182176686Z 2026-12-24 10:21:29 [INFO] ProxySQL SHA1 checksum: ae1ddef99294d0dd9b6b3eff4523ffa72730db8f
+proxysql-1  | 2026-12-24T10:21:29.182184636Z Standard MySQL Threads Handler rev. 0.2.0902 -- MySQL_Thread.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.182190484Z Standard MySQL Authentication rev. 0.2.0902 -- MySQL_Authentication.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.182196679Z Standard PgSQL Authentication rev. 0.1.0001 -- PgSQL_Authentication.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.182205950Z MySQL_Passthrough_Auth_Cache rev. 0.1.0000
+proxysql-1  | 2026-12-24T10:21:29.182213874Z 2026-12-24 10:21:29 [INFO] Computed checksum for 'LOAD MYSQL USERS TO RUNTIME' was '0x7349E5D82B132FD2', with epoch '1798107689'
+proxysql-1  | 2026-12-24T10:21:29.185564667Z 2026-12-24 10:21:29 [INFO] Computed checksum for 'LOAD PGSQL USERS TO RUNTIME' was '0x0000000000000000', with epoch '1798107689'
+proxysql-1  | 2026-12-24T10:21:29.185683689Z 2026-12-24 10:21:29 [INFO] Generating runtime mysql servers and mysql servers v2 records.
+proxysql-1  | 2026-12-24T10:21:29.185702974Z 2026-12-24 10:21:29 [INFO] Dumping mysql_servers_incoming
+proxysql-1  | 2026-12-24T10:21:29.185710932Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.185716745Z | hostgroup_id | hostname | port | gtid_port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment |
+proxysql-1  | 2026-12-24T10:21:29.185725440Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.185732759Z | 20           | mysql-1  | 3306 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:21:29.185738934Z | 20           | mysql-2  | 3306 | 0         | 1      | 3      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:21:29.185773139Z | 20           | mysql-3  | 3306 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:21:29.185781490Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.185787386Z 2026-12-24 10:21:29 [INFO] Dumping mysql_servers LEFT JOIN mysql_servers_incoming
+proxysql-1  | 2026-12-24T10:21:29.185792962Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:21:29.185802009Z | mem_pointer | hostgroup_id | hostname | port |
+proxysql-1  | 2026-12-24T10:21:29.185809850Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:21:29.185815054Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:21:29.185820784Z 2026-12-24 10:21:29 [INFO] Dumping mysql_servers JOIN mysql_servers_incoming
+proxysql-1  | 2026-12-24T10:21:29.185826336Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-------------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.185839804Z | hostgroup_id | hostname | port | gtid_port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment | mem_pointer | gtid_port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment |
+proxysql-1  | 2026-12-24T10:21:29.185850931Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-------------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.185859608Z | 20           | mysql-1  | 3306 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      | 0           | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:21:29.185865890Z | 20           | mysql-2  | 3306 | 0         | 1      | 3      | 0           | 1000            | 5                   | 1       | 0              | db      | 0           | 0         | 1      | 3      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:21:29.185872702Z | 20           | mysql-3  | 3306 | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      | 0           | 0         | 1      | 0      | 0           | 1000            | 5                   | 1       | 0              | db      |
+proxysql-1  | 2026-12-24T10:21:29.185883584Z +--------------+----------+------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-------------+-----------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.185892763Z 2026-12-24 10:21:29 [INFO] Creating new server in HG 20 : mysql-1:3306 , gtid_port=0, weight=1, status=0
+proxysql-1  | 2026-12-24T10:21:29.185914461Z 2026-12-24 10:21:29 [INFO] Creating new server in HG 20 : mysql-2:3306 , gtid_port=0, weight=1, status=3
+proxysql-1  | 2026-12-24T10:21:29.185922454Z 2026-12-24 10:21:29 [INFO] Creating new server in HG 20 : mysql-3:3306 , gtid_port=0, weight=1, status=0
+proxysql-1  | 2026-12-24T10:21:29.185927931Z 2026-12-24 10:21:29 [INFO] New mysql_group_replication_hostgroups table
+proxysql-1  | 2026-12-24T10:21:29.185933468Z 2026-12-24 10:21:29 [INFO] New mysql_galera_hostgroups table
+proxysql-1  | 2026-12-24T10:21:29.186425808Z 2026-12-24 10:21:29 [INFO] New mysql_aws_aurora_hostgroups table
+proxysql-1  | 2026-12-24T10:21:29.186467221Z 2026-12-24 10:21:29 [INFO] New mysql_aws_rds_bgd_hostgroups table
+proxysql-1  | 2026-12-24T10:21:29.186477494Z 2026-12-24 10:21:29 [INFO] New mysql_hostgroup_attributes table
+proxysql-1  | 2026-12-24T10:21:29.186484930Z 2026-12-24 10:21:29 [INFO] New mysql_servers_ssl_params table
+proxysql-1  | 2026-12-24T10:21:29.186490294Z 2026-12-24 10:21:29 [INFO] Checksum for table mysql_servers_v2 is 0x6BDC1F403F146E27
+proxysql-1  | 2026-12-24T10:21:29.186498387Z 2026-12-24 10:21:29 [INFO] Checksum for table mysql_replication_hostgroups is 0x89F6CF1F409EE840
+proxysql-1  | 2026-12-24T10:21:29.186505619Z 2026-12-24 10:21:29 [INFO] New computed global checksum for 'mysql_servers_v2' is '0xA0794237364FE9EF'
+proxysql-1  | 2026-12-24T10:21:29.186540176Z 2026-12-24 10:21:29 [INFO] Checksum for table mysql_servers is 0x6BDC1F403F146E27
+proxysql-1  | 2026-12-24T10:21:29.186555810Z 2026-12-24 10:21:29 [INFO] Rebuilding 'Hostgroup_Manager_Mapping' due to checksums change - mysql_servers { old: 0x0, new: 0x3F146E276BDC1F40 }, mysql_replication_hostgroups { old:0x0, new:0x89F6CF1F409EE840 }
+proxysql-1  | 2026-12-24T10:21:29.187319300Z 2026-12-24 10:21:29 [INFO] MySQL_HostGroups_Manager::commit() locked for 3ms
+proxysql-1  | 2026-12-24T10:21:29.187677735Z 2026-12-24 10:21:29 [INFO] Generating runtime pgsql servers and pgsql servers v2 records.
+proxysql-1  | 2026-12-24T10:21:29.187698110Z 2026-12-24 10:21:29 [INFO] Dumping pgsql_servers_incoming
+proxysql-1  | 2026-12-24T10:21:29.187707691Z +--------------+----------+------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.187714524Z | hostgroup_id | hostname | port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment |
+proxysql-1  | 2026-12-24T10:21:29.187719720Z +--------------+----------+------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.187724745Z +--------------+----------+------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.187729694Z 2026-12-24 10:21:29 [INFO] Dumping pgsql_servers LEFT JOIN pgsql_servers_incoming
+proxysql-1  | 2026-12-24T10:21:29.187734300Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:21:29.187738889Z | mem_pointer | hostgroup_id | hostname | port |
+proxysql-1  | 2026-12-24T10:21:29.187747732Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:21:29.187754399Z +-------------+--------------+----------+------+
+proxysql-1  | 2026-12-24T10:21:29.187759306Z 2026-12-24 10:21:29 [INFO] Dumping pgsql_servers JOIN pgsql_servers_incoming
+proxysql-1  | 2026-12-24T10:21:29.187792105Z +--------------+----------+------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-------------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.187799942Z | hostgroup_id | hostname | port | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment | mem_pointer | weight | status | compression | max_connections | max_replication_lag | use_ssl | max_latency_ms | comment |
+proxysql-1  | 2026-12-24T10:21:29.187805729Z +--------------+----------+------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-------------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.187812739Z +--------------+----------+------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+-------------+--------+--------+-------------+-----------------+---------------------+---------+----------------+---------+
+proxysql-1  | 2026-12-24T10:21:29.188292966Z 2026-12-24 10:21:29 [INFO] New pgsql_hostgroup_attributes table
+proxysql-1  | 2026-12-24T10:21:29.188317882Z 2026-12-24 10:21:29 [INFO] New pgsql_servers_ssl_params table
+proxysql-1  | 2026-12-24T10:21:29.188324376Z 2026-12-24 10:21:29 [INFO] Checksum for table pgsql_servers_v2 is 0x0000000000000000
+proxysql-1  | 2026-12-24T10:21:29.188329686Z 2026-12-24 10:21:29 [INFO] New computed global checksum for 'pgsql_servers_v2' is '0x0000000000000000'
+proxysql-1  | 2026-12-24T10:21:29.188337986Z 2026-12-24 10:21:29 [INFO] Checksum for table pgsql_servers is 0x0000000000000000
+proxysql-1  | 2026-12-24T10:21:29.188344993Z 2026-12-24 10:21:29 [INFO] PgSQL_HostGroups_Manager::commit() locked for 1ms
+proxysql-1  | 2026-12-24T10:21:29.188350000Z 2026-12-24 10:21:29 [INFO] Computed checksum for 'LOAD PROXYSQL SERVERS TO RUNTIME' was '0x0000000000000000', with epoch '1798107689'
+proxysql-1  | 2026-12-24T10:21:29.188760625Z Standard Query Processor rev. 3.0.0.0004 -- Query_Processor.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.188787522Z Standard Query Processor rev. 3.0.0.0004 -- Query_Processor.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.188794455Z 2026-12-24 10:21:29 [INFO] Computed checksum for 'LOAD MYSQL QUERY RULES TO RUNTIME' was '0x393F1BC3C284BB93', with epoch '1798107689'
+proxysql-1  | 2026-12-24T10:21:29.188799942Z 2026-12-24 10:21:29 [INFO] Computed checksum for 'LOAD PGSQL QUERY RULES TO RUNTIME' was '0x0000000000000000', with epoch '1798107689'
+proxysql-1  | 2026-12-24T10:21:29.195853781Z In memory Standard Query Cache (SQC) rev. 2.0.0385 -- Query_Cache.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.195900085Z In memory Standard Query Cache (SQC) rev. 2.0.0385 -- Query_Cache.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.246978134Z Standard MySQL Monitor (StdMyMon) rev. 2.0.1226 -- MySQL_Monitor.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.247213441Z 2026-12-24 10:21:29 [INFO] Started Monitor scheduler thread for PgSQL servers
+proxysql-1  | 2026-12-24T10:21:29.247935323Z Standard ProxySQL HTTP Server Handler rev. 1.4.1031 -- ProxySQL_HTTP_Server.cpp -- Sat Dec 19 12:04:11 2026
+proxysql-1  | 2026-12-24T10:21:29.248919484Z 2026-12-24 10:21:29 [INFO] For information about products and services visit: https://proxysql.com/
+proxysql-1  | 2026-12-24T10:21:29.249141810Z 2026-12-24 10:21:29 [INFO] For online documentation visit: https://proxysql.com/documentation/
+orchestrator-1  | 2026-12-24T10:20:16.102700807Z 2026/12/24 10:20:16 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:45092 - 200 941B in 1.118197ms
+orchestrator-1  | 2026-12-24T10:20:21.376172291Z 2026/12/24 10:20:21 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:60872 - 200 941B in 2.196671ms
+orchestrator-1  | 2026-12-24T10:20:26.480778778Z 2026/12/24 10:20:26 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:60874 - 200 941B in 1.231725ms
+orchestrator-1  | 2026-12-24T10:20:29.231698532Z 10:20:28.927 detect mysql-2: UnreachableMaster
+orchestrator-1  | 2026-12-24T10:20:31.671166202Z 2026/12/24 10:20:31 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:42186 - 200 941B in 1.059821ms
+orchestrator-1  | 2026-12-24T10:20:32.910222503Z 2026-12-24 10:20:32 ERROR UNIQUE constraint failed: database_instance_channels.hostname, database_instance_channels.port, database_instance_channels.channel_name
+orchestrator-1  | 2026-12-24T10:20:32.910263564Z 2026-12-24 10:20:32 ERROR UNIQUE constraint failed: database_instance_channels.hostname, database_instance_channels.port, database_instance_channels.channel_name
+orchestrator-1  | 2026-12-24T10:20:36.872088968Z [mysql] 2026/12/24 10:20:36 packets.go:58 read tcp 172.30.0.133:40654->172.30.0.130:3306: i/o timeout
+orchestrator-1  | 2026-12-24T10:20:36.887433018Z 2026/12/24 10:20:36 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:42196 - 200 941B in 8.274096ms
+orchestrator-1  | 2026-12-24T10:20:38.235489231Z 10:20:37.878 detect mysql-2: DeadMaster
+orchestrator-1  | 2026-12-24T10:20:38.238624265Z 10:20:37.918 fence mysql-2: 시작
+orchestrator-1  | 2026-12-24T10:20:38.239051669Z 10:20:38.214 fence mysql-2: ProxySQL 에서 OFFLINE_HARD (이 노드로 가는 길 끊음, ProxySQL 이 다시 떠도 남게 디스크에도 저장)
+orchestrator-1  | 2026-12-24T10:20:38.880109898Z 2026-12-24 10:20:38 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:38.880164955Z 2026-12-24 10:20:38 ERROR 2026-12-24 10:20:38 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:38.888481744Z [mysql] 2026/12/24 10:20:38 packets.go:58 read tcp 172.30.0.133:40648->172.30.0.130:3306: i/o timeout
+orchestrator-1  | 2026-12-24T10:20:39.867511612Z 2026-12-24 10:20:39 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:39.867592258Z 2026-12-24 10:20:39 ERROR 2026-12-24 10:20:39 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:40.305657614Z [mysql] 2026/12/24 10:20:40 connection.go:706 closing bad idle connection: EOF
+orchestrator-1  | 2026-12-24T10:20:40.305758936Z [mysql] 2026/12/24 10:20:40 packets.go:155 write tcp 172.30.0.133:47666->172.30.0.128:3306: write: broken pipe
+orchestrator-1  | 2026-12-24T10:20:40.873117051Z 2026-12-24 10:20:40 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:40.873219308Z 2026-12-24 10:20:40 ERROR 2026-12-24 10:20:40 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:40.881671478Z [mysql] 2026/12/24 10:20:40 packets.go:58 read tcp 172.30.0.133:40652->172.30.0.130:3306: i/o timeout
+orchestrator-1  | 2026-12-24T10:20:41.235272813Z 10:20:40.246 fence mysql-2: 닿지 않음 (죽었거나 분리됨)
+orchestrator-1  | 2026-12-24T10:20:41.867395076Z 2026-12-24 10:20:41 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:41.867434270Z 2026-12-24 10:20:41 ERROR 2026-12-24 10:20:41 ERROR AttemptRecoveryRegistration: cluster mysql-2:3306 has recently experienced a failover (of mysql-2:3306) and is in active period. It will not be failed over again. You may acknowledge the failure on this cluster (-c ack-cluster-recoveries) or on mysql-2:3306 (-c ack-instance-recoveries) to remove this blockage
+orchestrator-1  | 2026-12-24T10:20:42.085514728Z 2026/12/24 10:20:42 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:36868 - 200 941B in 1.313229ms
+orchestrator-1  | 2026-12-24T10:20:43.235398952Z 10:20:42.705 promote mysql-3: 복제 끊기 (RESET REPLICA ALL)
+orchestrator-1  | 2026-12-24T10:20:43.235456064Z 10:20:42.985 promote mysql-3: mysql-1 의 Source 가 mysql-2 → mysql-3 로 다시 연결
+orchestrator-1  | 2026-12-24T10:20:43.653052985Z 2026-12-24 10:20:43 ERROR Cannot begin maintenance on mysql-1:3306: Cannot begin maintenance for instance: mysql-1:3306; maintenance reason: move below mysql-3:3306
+orchestrator-1  | 2026-12-24T10:20:46.123039997Z 2026-12-24 10:20:46 ERROR ChangeMasterTo: Cannot change master on: mysql-1:3306 because replication threads are not stopped
+orchestrator-1  | 2026-12-24T10:20:46.125816157Z 2026-12-24 10:20:46 ERROR moveReplicasViaGTID: Error on all 2 operations
+orchestrator-1  | 2026-12-24T10:20:47.588654000Z 2026/12/24 10:20:47 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:36882 - 200 941B in 2.02931ms
+orchestrator-1  | 2026-12-24T10:20:51.256033987Z 10:20:50.914 open-writes mysql-3: read_only=0, semi-sync clients=1
+orchestrator-1  | 2026-12-24T10:20:53.169444777Z 2026/12/24 10:20:53 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:46078 - 200 941B in 4.230801ms
+orchestrator-1  | 2026-12-24T10:20:58.604053381Z 2026/12/24 10:20:58 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:46080 - 200 941B in 4.136077ms
+orchestrator-1  | 2026-12-24T10:21:04.013976201Z 2026/12/24 10:21:04 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:54748 - 200 941B in 6.339094ms
+orchestrator-1  | 2026-12-24T10:21:09.439197407Z 2026/12/24 10:21:09 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:54754 - 200 941B in 7.604246ms
+orchestrator-1  | 2026-12-24T10:21:14.843868186Z 2026/12/24 10:21:14 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:33304 - 200 941B in 1.321486ms
+orchestrator-1  | 2026-12-24T10:21:20.204883907Z 2026/12/24 10:21:20 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:33306 - 200 941B in 3.912945ms
+orchestrator-1  | 2026-12-24T10:21:25.789374666Z 2026/12/24 10:21:25 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:41912 - 200 941B in 21.449258ms
+orchestrator-1  | 2026-12-24T10:21:31.126113733Z 2026/12/24 10:21:31 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:36394 - 200 941B in 8.015371ms
+orchestrator-1  | 2026-12-24T10:21:35.046742098Z [mysql] 2026/12/24 10:21:35 packets.go:58 read tcp 172.30.0.133:56738->172.30.0.130:3306: read: connection reset by peer
+proxysql-1      | 2026-12-24T10:21:29.249289518Z 2026-12-24 10:21:29 [INFO] For support visit: https://proxysql.com/services/support/
+proxysql-1      | 2026-12-24T10:21:29.249384099Z 2026-12-24 10:21:29 [INFO] For consultancy visit: https://proxysql.com/services/consulting/
+proxysql-1      | 2026-12-24T10:21:29.252649118Z 2026-12-24 10:21:29 [INFO] Started 'ProxySQL_RestAPI_Server' on 6070 (HTTP)
+proxysql-1      | 2026-12-24T10:21:29.323959145Z 2026-12-24 10:21:29 [INFO] Server 'mysql-3:3306' found with 'read_only=0', but not found as writer
+proxysql-1      | 2026-12-24T10:21:29.324054200Z 2026-12-24 10:21:29 [INFO] Creating new server in HG 10 : mysql-3:3306 , gtid_port=0, weight=1, status=0
+proxysql-1      | 2026-12-24T10:21:29.324067684Z 2026-12-24 10:21:29 [INFO] Regenerating table 'mysql_servers' due to actions on server 'mysql-3:3306'
+proxysql-1      | 2026-12-24T10:21:29.324073804Z 2026-12-24 10:21:29 MySQL_HostGroups_Manager.cpp:8791:remove_HGM(): [WARNING] Removed server at address 0x7100ac174340, hostgroup 20, address mysql-3 port 3306. Setting status OFFLINE HARD and immediately dropping all free connections. Used connections will be dropped when trying to use them
+proxysql-1      | 2026-12-24T10:21:29.324084771Z 2026-12-24 10:21:29 [INFO] Regenerating table 'mysql_servers' after applying writer placement for server 'mysql-3:3306'
+proxysql-1      | 2026-12-24T10:21:29.324981082Z 2026-12-24 10:21:29 [INFO] Dumping current MySQL Servers structures for hostgroup ALL
+proxysql-1      | 2026-12-24T10:21:29.325019022Z HID: 20 , address: mysql-1 , port: 3306 , gtid_port: 0 , weight: 1 , status: ONLINE , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1      | 2026-12-24T10:21:29.325031193Z HID: 10 , address: mysql-3 , port: 3306 , gtid_port: 0 , weight: 1 , status: ONLINE , max_connections: 1000 , max_replication_lag: 5 , use_ssl: 1 , max_latency_ms: 0 , comment: db
+proxysql-1      | 2026-12-24T10:21:29.325039726Z 2026-12-24 10:21:29 [INFO] Dumping mysql_servers: ALL
+proxysql-1      | 2026-12-24T10:21:29.325046204Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1      | 2026-12-24T10:21:29.325129795Z | hid | hostname | port | gtid | weight | status | cmp | max_conns | max_lag | ssl | max_lat | comment | mem_pointer     |
+proxysql-1      | 2026-12-24T10:21:29.325146823Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1      | 2026-12-24T10:21:29.325155820Z | 20  | mysql-1  | 3306 | 0    | 1      | 0      | 0   | 1000      | 5       | 1   | 0       | db      | 124247701144000 |
+proxysql-1      | 2026-12-24T10:21:29.325163765Z | 10  | mysql-3  | 3306 | 0    | 1      | 0      | 0   | 1000      | 5       | 1   | 0       | db      | 124247633471232 |
+proxysql-1      | 2026-12-24T10:21:29.325169883Z +-----+----------+------+------+--------+--------+-----+-----------+---------+-----+---------+---------+-----------------+
+proxysql-1      | 2026-12-24T10:21:29.325181433Z 2026-12-24 10:21:29 [INFO] Checksum for table mysql_servers is 0x146DC46BFE6F9B64
+proxysql-1      | 2026-12-24T10:21:30.254850821Z 2026-12-24 10:21:30 [INFO] read_only_action_v2() detected RO=0 on server mysql-3:3306 for the first time after commit(), but no need to reconfigure
+proxysql-1      | 2026-12-24T10:21:31.273614328Z 2026-12-24 10:21:31 [INFO] Latest ProxySQL version available: 3.1.14-309-g31ed9cc
+proxysql-1      | 2026-12-24T10:21:31.273675920Z 
+proxysql-1      | 2026-12-24T10:21:34.192243602Z 2026-12-24 10:21:34 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:40728 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1      | 2026-12-24T10:21:37.645341277Z 2026-12-24 10:21:37 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:39982 , user 'app' , hostgroup 10 , connection 0
+proxysql-1      | 2026-12-24T10:21:37.648988189Z 2026-12-24 10:21:37 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:40008 , user 'app' , hostgroup 10 , connection 0
+proxysql-1      | 2026-12-24T10:21:37.649684407Z 2026-12-24 10:21:37 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:40010 , user 'app' , hostgroup 10 , connection 0
+proxysql-1      | 2026-12-24T10:21:37.664774606Z 2026-12-24 10:21:37 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 172.30.0.134:39994 , user 'app' , hostgroup 10 , connection 0
+proxysql-1      | 2026-12-24T10:21:39.607215851Z 2026-12-24 10:21:39 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:40730 , user 'unknown' , hostgroup -1 , connection 0
+orchestrator-1  | 2026-12-24T10:21:35.047713490Z [mysql] 2026/12/24 10:21:35 packets.go:58 read tcp 172.30.0.133:56726->172.30.0.130:3306: read: connection reset by peer
+orchestrator-1  | 2026-12-24T10:21:35.048028204Z 2026-12-24 10:21:35 ERROR ReadTopologyInstance(mysql-2:3306) show global status like 'Uptime': invalid connection
+orchestrator-1  | 2026-12-24T10:21:36.460680191Z 2026/12/24 10:21:36 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:36400 - 200 941B in 6.171216ms
+orchestrator-1  | 2026-12-24T10:21:37.850032829Z [mysql] 2026/12/24 10:21:37 connection.go:706 closing bad idle connection: EOF
+orchestrator-1  | 2026-12-24T10:21:41.652002402Z 2026/12/24 10:21:41 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:32848 - 200 941B in 1.646994ms

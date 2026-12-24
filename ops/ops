@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+OPS_DIR=$(cd "$(dirname "$0")" && pwd)
+. "$OPS_DIR/lib.sh"
+
+cmd=${1:-help}
+shift || true
+
+case "$cmd" in
+  bootstrap)    . "$OPS_DIR/bootstrap.sh" ;;
+  open-writes)  . "$OPS_DIR/open-writes.sh" ;;
+  fence)        . "$OPS_DIR/fence.sh" ;;
+  promote)      . "$OPS_DIR/promote.sh" ;;
+  verify)       . "$OPS_DIR/verify.sh" ;;
+  status)       . "$OPS_DIR/status.sh" ;;
+  failover)     . "$OPS_DIR/failover.sh" ;;
+  rejoin)       . "$OPS_DIR/rejoin.sh" ;;
+  primary)      current_primary ;;
+  orchestrator) . "$OPS_DIR/orchestrator.sh" ;;
+  lab)          exec env PYTHONPATH="$OPS_DIR" PYTHONDONTWRITEBYTECODE=1 python3 -m lab "$@" ;;
+  sql)          node=${1:?node}; shift; MYSQL_PWD="$ADMIN_PASSWORD" exec mysql -h "$node" -u admin "$@" ;;
+  proxysql-admin) MYSQL_PWD="$PROXYSQL_ADMIN_PASSWORD" exec mysql -h "$PROXYSQL_HOST" -P 6032 -u radmin --ssl-mode=DISABLED "$@" ;;
+  *) echo "usage: ops {bootstrap|open-writes|fence|promote|verify|status|failover|rejoin|primary|lab|sql|proxysql-admin}"; exit 2 ;;
+esac

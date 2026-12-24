@@ -1,0 +1,43 @@
+{
+  "run_id": 48,
+  "label": "restart",
+  "primary": "mysql-1",
+  "proxysql_back_s": 2.71,
+  "write_stop_s": 2.6,
+  "acked": 1488,
+  "lost": 0,
+  "unknown": 4,
+  "in_doubt_committed": 3,
+  "servers_before": [
+    "10:mysql-1:ONLINE",
+    "20:mysql-2:ONLINE",
+    "20:mysql-3:ONLINE"
+  ],
+  "servers_after": [
+    "10:mysql-1:ONLINE",
+    "20:mysql-2:ONLINE",
+    "20:mysql-3:ONLINE"
+  ],
+  "route_6033": {
+    "mysql-1": 10
+  },
+  "route_6034": {
+    "mysql-3": 5,
+    "mysql-2": 5
+  },
+  "crash_t": 1798105172.7560287,
+  "gap_start_t": 1798105172.7403574,
+  "gap_end_t": 1798105175.3419173,
+  "client_errors": {
+    "(2013, 'Lost connection to MySQL server during query')": 3,
+    "(2013, 'Lost connection to MySQL server during query ([Errno 104] Conn": 1
+  },
+  "time": "2026-12-24T09:39:39",
+  "timeline_s": {
+    "container_exit": 0.06,
+    "container_start": 0.83,
+    "proxysql_first_log": 1.61,
+    "proxysql_admin_module": 2.16,
+    "first_ok_after": 2.59
+  }
+}

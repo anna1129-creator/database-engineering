@@ -1,0 +1,13 @@
+{
+  "run_id": 34,
+  "failover": "auto",
+  "old_primary": "mysql-2",
+  "new_primary": "mysql-3",
+  "acked": 1420,
+  "lost": 0,
+  "unknown": 4,
+  "in_doubt_committed": 1,
+  "write_stop_s": 17.31,
+  "last_ok_before_s": 1.6,
+  "time": "2026-12-22T08:20:14"
+}

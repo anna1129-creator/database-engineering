@@ -1,0 +1,44 @@
+{
+  "Debug": false,
+  "ListenAddress": ":3000",
+  "BackendDB": "sqlite",
+  "SQLite3DataFile": "/tmp/orchestrator.sqlite3",
+
+  "MySQLTopologyUser": "orc",
+  "MySQLTopologyPassword": "@ORC_PASSWORD@",
+  "MySQLTopologyUseMixedTLS": true,
+  "MySQLTopologySSLSkipVerify": true,
+  "MySQLConnectTimeoutSeconds": 1,
+  "DefaultInstancePort": 3306,
+  "DiscoverByShowSlaveHosts": false,
+  "InstancePollSeconds": 1,
+  "HostnameResolveMethod": "none",
+  "MySQLHostnameResolveMethod": "@@hostname",
+  "DetectClusterAliasQuery": "SELECT 'mysql-ha'",
+  "ReasonableReplicationLagSeconds": 10,
+  "UnseenInstanceForgetHours": 240,
+  "PowerAuthUsers": ["*"],
+  "AuditLogFile": "/tmp/orchestrator-audit.log",
+
+  "RecoverMasterClusterFilters": ["*"],
+  "RecoverIntermediateMasterClusterFilters": ["*"],
+  "RecoveryPeriodBlockSeconds": 60,
+  "FailureDetectionPeriodBlockMinutes": 1,
+  "DelayMasterPromotionIfSQLThreadNotUpToDate": true,
+  "ApplyMySQLPromotionAfterMasterFailover": false,
+  "DetachLostReplicasAfterMasterFailover": true,
+  "PreventCrossDataCenterMasterFailover": false,
+
+  "OnFailureDetectionProcesses": [
+    "echo \"$(date +%H:%M:%S.%3N) detect {failedHost}: {failureType}\" >> /tmp/recovery.log"
+  ],
+  "PreFailoverProcesses": [
+    "/opt/mysql-ha/ops fence {failedHost} >> /tmp/recovery.log 2>&1"
+  ],
+  "PostMasterFailoverProcesses": [
+    "/opt/mysql-ha/ops promote {successorHost} >> /tmp/recovery.log 2>&1"
+  ],
+  "PostUnsuccessfulFailoverProcesses": [
+    "echo \"$(date +%T) failover 실패: {failureType} on {failedHost}\" >> /tmp/recovery.log"
+  ]
+}

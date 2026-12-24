@@ -1,0 +1,35 @@
+{
+  "run_id": 55,
+  "failover": "auto",
+  "old_primary": "mysql-1",
+  "new_primary": "mysql-2",
+  "acked": 1277,
+  "lost": 0,
+  "unknown": 4,
+  "in_doubt_committed": 0,
+  "write_stop_s": null,
+  "last_ok_before_s": 14.88,
+  "kill_t": 1798107200.0610824,
+  "new_writable_seen_s": 12.67,
+  "gap_start_t": 1798107214.939455,
+  "gap_end_t": 1798107215.1238184,
+  "proxysql_saw_new_writer_t": 1798107212.462206,
+  "client_errors": {
+    "(2013, 'Lost connection to MySQL server during query (timed out)')": 4
+  },
+  "time": "2026-12-24T10:13:37",
+  "timeline_s": {
+    "container_exit": null,
+    "replica_io_error": 10.45,
+    "orc_detect": 0.4,
+    "fence_start": 0.48,
+    "fence_end": 2.0,
+    "promote_start": 2.44,
+    "repoint_start": 3.92,
+    "repoint_end": null,
+    "open_writes": 12.26,
+    "proxysql_saw_new_writer": 12.4,
+    "first_ok_after": 15.06
+  },
+  "timeline_zero": "kill 명령이 끝난 시각 = 0초"
+}

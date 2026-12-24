@@ -1,0 +1,22 @@
+orchestrator-1  | 2026-12-24T09:40:59.447285567Z 2026/12/24 09:40:59 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:34194 - 200 941B in 2.387328ms
+orchestrator-1  | 2026-12-24T09:41:04.903425550Z 2026/12/24 09:41:04 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:46292 - 200 941B in 1.948418ms
+orchestrator-1  | 2026-12-24T09:41:10.616894551Z 2026/12/24 09:41:10 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:54292 - 200 941B in 11.044246ms
+orchestrator-1  | 2026-12-24T09:41:16.964449736Z 2026/12/24 09:41:16 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:54304 - 200 941B in 18.540266ms
+orchestrator-1  | 2026-12-24T09:41:22.912679704Z 2026/12/24 09:41:22 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:36904 - 200 941B in 6.977765ms
+orchestrator-1  | 2026-12-24T09:41:28.668872233Z 2026/12/24 09:41:28 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:36918 - 200 941B in 2.403465ms
+orchestrator-1  | 2026-12-24T09:41:34.165939663Z 2026/12/24 09:41:34 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:49628 - 200 941B in 2.356867ms
+proxysql-1      | 2026-12-24T09:40:59.094220421Z 2026-12-24 09:40:59 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:45224 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1      | 2026-12-24T09:41:04.763501933Z 2026-12-24 09:41:04 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:51384 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1      | 2026-12-24T09:41:10.400586682Z 2026-12-24 09:41:10 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:53824 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1      | 2026-12-24T09:41:16.573349945Z 2026-12-24 09:41:16 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:53838 , user 'unknown' , hostgroup -1 , connection 0
+proxysql-1      | 2026-12-24T09:41:22.369810063Z 2026-12-24 09:41:22 MySQL_Thread.cpp:5216:ProcessAllSessions_Healthy0(): [WARNING] Closing unhealthy client connection 127.0.0.1:57220 , user 'unknown' , hostgroup -1 , connection 0
+orchestrator-1  | 2026-12-24T09:41:39.354898512Z 2026/12/24 09:41:39 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:49630 - 200 941B in 2.02022ms
+orchestrator-1  | 2026-12-24T09:41:44.556674222Z 2026/12/24 09:41:44 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:52158 - 200 941B in 3.701876ms
+orchestrator-1  | 2026-12-24T09:41:50.089802205Z 2026/12/24 09:41:50 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:52162 - 200 941B in 2.42668ms
+orchestrator-1  | 2026-12-24T09:41:55.554302442Z 2026/12/24 09:41:55 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:52426 - 200 941B in 2.343483ms
+orchestrator-1  | 2026-12-24T09:42:00.724429833Z 2026/12/24 09:42:00 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:44788 - 200 941B in 2.11424ms
+orchestrator-1  | 2026-12-24T09:42:05.954169072Z 2026/12/24 09:42:05 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:44794 - 200 941B in 2.058097ms
+orchestrator-1  | 2026-12-24T09:42:11.276846139Z 2026/12/24 09:42:11 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:41316 - 200 941B in 2.14868ms
+orchestrator-1  | 2026-12-24T09:42:16.750771976Z 2026/12/24 09:42:16 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:41320 - 200 941B in 2.333865ms
+orchestrator-1  | 2026-12-24T09:42:22.113710537Z 2026/12/24 09:42:22 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:40042 - 200 941B in 2.111668ms
+orchestrator-1  | 2026-12-24T09:42:27.342601717Z 2026/12/24 09:42:27 "GET http://127.0.0.1:3000/api/status HTTP/1.1" from 127.0.0.1:40046 - 200 941B in 1.922827ms

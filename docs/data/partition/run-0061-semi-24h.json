@@ -1,0 +1,82 @@
+{
+  "run_id": 61,
+  "label": "semi-24h",
+  "semi_timeout_ms": 86400000,
+  "release_hung": false,
+  "old_primary": "mysql-1",
+  "new_primary": "mysql-2",
+  "side_client_ip": "172.30.0.134",
+  "new_writable_after_partition_s": 22.95,
+  "main": {
+    "acked": 10249,
+    "lost": 0,
+    "unknown": 12,
+    "in_doubt_committed": 4,
+    "write_stop_s": 22.83,
+    "client_errors": {
+      "(2013, 'Lost connection to MySQL server during query (timed out)')": 8,
+      "(2013, 'Lost connection to MySQL server during query')": 4
+    }
+  },
+  "side": {
+    "acked": 481,
+    "lost": 0,
+    "unknown": 2,
+    "in_doubt_committed": 0,
+    "acked_after_partition": 0,
+    "acked_after_partition_missing_on_new": 0,
+    "hung_until_stonith_s": [],
+    "client_errors": {
+      "(2013, 'Lost connection to MySQL server during query')": 2,
+      "connect (2003, \"Can't connect to MySQL server on '172.30.0.128' (tim": 2
+    }
+  },
+  "observations": {
+    "writable_after_heal": [
+      "mysql-1",
+      "mysql-2"
+    ],
+    "proxysql_after_heal": [
+      "10:mysql-2:ONLINE",
+      "20:mysql-3:ONLINE"
+    ],
+    "route_6033_after_heal": {
+      "mysql-2": 10
+    },
+    "alert_writable_not_one_after_heal_s": 15.5,
+    "proxysql_back_s": 1.93,
+    "proxysql_after_restart": [
+      "10:mysql-2:ONLINE",
+      "20:mysql-3:ONLINE"
+    ],
+    "route_6033_after_restart": {
+      "mysql-2": 20
+    },
+    "super_read_only_on_old": "실패 (5.1s): (1205, 'Lock wait timeout exceeded; try restarting transaction')"
+  },
+  "times": {
+    "partition": 1798107906.444608,
+    "new_writable_seen": 1798107929.396388,
+    "gap_start": 1798107906.4155364,
+    "gap_end": 1798107929.2503006,
+    "heal": 1798107948.5239596,
+    "proxysql_crash": 1798107969.2000985,
+    "proxysql_back": 1798107971.131676,
+    "stonith": 1798107981.750266
+  },
+  "time": "2026-12-24T10:26:25",
+  "timeline_s": {
+    "container_exit": null,
+    "replica_io_error": 15.64,
+    "orc_detect": 2.46,
+    "fence_start": 11.45,
+    "fence_end": 13.59,
+    "promote_start": 15.85,
+    "repoint_start": 18.07,
+    "repoint_end": null,
+    "open_writes": 22.62,
+    "proxysql_saw_new_writer": null,
+    "first_ok_after": 22.81
+  },
+  "timeline_zero": "분리 시각 = 0초"
+}

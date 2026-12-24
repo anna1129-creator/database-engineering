@@ -1,0 +1,42 @@
+{
+  "run_id": 49,
+  "label": "restart",
+  "primary": "mysql-1",
+  "proxysql_back_s": 2.97,
+  "write_stop_s": 2.77,
+  "acked": 1206,
+  "lost": 0,
+  "unknown": 4,
+  "in_doubt_committed": 4,
+  "servers_before": [
+    "10:mysql-1:ONLINE",
+    "20:mysql-2:ONLINE",
+    "20:mysql-3:ONLINE"
+  ],
+  "servers_after": [
+    "10:mysql-1:ONLINE",
+    "20:mysql-2:ONLINE",
+    "20:mysql-3:ONLINE"
+  ],
+  "route_6033": {
+    "mysql-1": 10
+  },
+  "route_6034": {
+    "mysql-2": 8,
+    "mysql-3": 2
+  },
+  "crash_t": 1798105219.691351,
+  "gap_start_t": 1798105219.6542788,
+  "gap_end_t": 1798105222.427155,
+  "client_errors": {
+    "(2013, 'Lost connection to MySQL server during query')": 4
+  },
+  "time": "2026-12-24T09:40:27",
+  "timeline_s": {
+    "container_exit": 0.06,
+    "container_start": 1.1,
+    "proxysql_first_log": 1.91,
+    "proxysql_admin_module": 2.4,
+    "first_ok_after": 2.74
+  }
+}

@@ -1,0 +1,405 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+NODES="mysql-1 mysql-2 mysql-3"
+PASSWORD_KEYS="MYSQL_ROOT_PASSWORD ADMIN_PASSWORD REPL_PASSWORD APP_PASSWORD MONITOR_PASSWORD ORC_PASSWORD CLONE_PASSWORD PROXYSQL_ADMIN_PASSWORD GRAFANA_ADMIN_PASSWORD"
+
+say() { printf '==> %s\n' "$*"; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+
+random_password() {
+  if command -v openssl >/dev/null 2>&1; then
+    openssl rand -hex 16
+  else
+    LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c 32
+  fi
+}
+
+ensure_env() {
+  if [ ! -f .env ]; then
+    cp .env.example .env
+    say ".env.example로 .env를 만듦"
+  fi
+  local key tmp
+  for key in $PASSWORD_KEYS; do
+    if ! grep -q "^${key}=" .env; then
+      printf '%s=\n' "$key" >> .env
+    fi
+    if grep -q "^${key}=$" .env; then
+      tmp=$(mktemp)
+      sed "s/^${key}=$/${key}=$(random_password)/" .env > "$tmp" && mv "$tmp" .env
+    fi
+  done
+  chmod 600 .env
+}
+
+QUIET=
+if docker compose --progress quiet version >/dev/null 2>&1; then
+  QUIET="--progress quiet"
+fi
+
+tools() {
+  docker compose $QUIET run --rm -T tools "$@"
+}
+
+tools_tty() {
+  if [ -t 0 ] && [ -t 1 ]; then
+    docker compose $QUIET run --rm tools "$@"
+  else
+    docker compose $QUIET run --rm -T tools "$@"
+  fi
+}
+
+root_sql() {
+  docker compose exec -T "$1" sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -N -B'
+}
+
+ensure_admin() {
+  local node=$1 host pw exists
+  host=$(grep '^DB_ACCOUNT_HOST=' .env | cut -d= -f2)
+  pw=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2)
+  exists=$(echo "SELECT COUNT(*) FROM mysql.user WHERE user='admin'" | root_sql "$node")
+  if [ "$exists" = "0" ]; then
+    root_sql "$node" <<SQL
+SET SESSION sql_log_bin = 0;
+CREATE USER 'admin'@'${host}' IDENTIFIED BY '${pw}';
+GRANT ALL ON *.* TO 'admin'@'${host}' WITH GRANT OPTION;
+SQL
+    say "$node: admin 계정 생성 (binlog에 남기지 않음)"
+  fi
+}
+
+check_docker() {
+  command -v docker >/dev/null 2>&1 || die "docker가 없습니다"
+  docker compose version >/dev/null 2>&1 || die "Docker Compose v2(docker compose)가 필요합니다"
+  docker info >/dev/null 2>&1 || die "Docker 데몬에 접속할 수 없습니다"
+}
+
+wait_healthy() {
+  docker compose $QUIET up -d --wait "$@"
+}
+
+cmd_up() {
+  check_docker
+  ensure_env
+  mkdir -p results
+  say "도구 이미지 빌드 (orchestrator, 측정 도구)"
+  docker compose build tools
+  say "MySQL 3대 기동 (첫 초기화는 몇 분 걸릴 수 있음)"
+  docker compose up -d --wait $NODES
+  for n in $NODES; do ensure_admin "$n"; done
+  say "복제 구성"
+  tools bootstrap
+  say "ProxySQL, Orchestrator, 모니터링 기동"
+  docker compose up -d --wait
+  say "확인"
+  tools verify
+}
+
+cmd_down() {
+  check_docker
+  docker compose --profile tools down -v --remove-orphans
+}
+
+cmd_rejoin() {
+  local node=${1:?usage: dbctl rejoin <node>}
+  say "$node 기동 (read_only와 super_read_only가 켜진 채로 올라옴)"
+  wait_healthy "$node"
+  ensure_admin "$node"
+  set +e
+  tools rejoin "$node"
+  rc=$?
+  set -e
+  if [ "$rc" = "10" ]; then
+    say "CLONE 끝 → ${node}의 mysqld가 스스로 내려갈 때까지 기다린 뒤 다시 기동"
+    docker wait "$(docker compose ps -aq "$node")" >/dev/null
+    wait_healthy "$node"
+    tools rejoin "$node" --after-clone
+  elif [ "$rc" != "0" ]; then
+    exit "$rc"
+  fi
+}
+
+cmd_failover_test() {
+  local mode=auto old id
+  [ "${1:-}" = "--manual" ] && mode=manual
+  check_docker
+  mkdir -p results/failover
+  if [ "$mode" = "auto" ]; then
+    say "자동 전환 시험: Orchestrator가 Primary 장애를 감지하고 승격"
+    wait_healthy orchestrator >/dev/null 2>&1
+    sleep 5
+  else
+    say "수동 전환 시험: Orchestrator를 중지하고 ./dbctl failover --yes로 승격"
+    docker compose stop orchestrator >/dev/null 2>&1 || true
+  fi
+  old=$(tools primary)
+  [ -n "$old" ] || die "Primary를 찾을 수 없음 (./dbctl verify를 먼저 실행)"
+  id=$(tools lab next-id)
+  rm -f results/sig-*
+  local since cid rc=0
+  cid=$(docker compose ps -q "$old")
+  since=$(log_since)
+  say "ProxySQL 6033으로 쓰는 중에 $old 강제 종료"
+  tools lab failover-test --run-id "$id" --failover "$mode" | { while IFS= read -r line; do
+    case "$line" in
+      KILL-NOW)
+        signal "results/sig-$id-kill" sh -c "docker kill -s KILL $cid >/dev/null 2>&1; date +%s.%N"
+        if [ "$mode" = "manual" ]; then
+          (sleep 1; tools failover --yes > "results/failover/run-$(printf %04d "$id")-manual.log" 2>&1) &
+        fi
+        ;;
+      SUMMARY*) echo "    ${line#SUMMARY }" ;;
+      *) echo "    $line" ;;
+    esac
+  done; wait; } || rc=$?
+  save_logs "$since" "results/failover/run-$(printf %04d "$id")-logs.txt"
+  docker inspect -f '{{.State.FinishedAt}} {{.State.StartedAt}}' "$cid" > "results/failover/run-$(printf %04d "$id")-docker.txt" 2>/dev/null || true
+  if [ "$rc" != "0" ]; then
+    if [ "$mode" = "manual" ]; then
+      docker compose start orchestrator >/dev/null 2>&1 || true
+    fi
+    die "failover-test 실패 (rc=$rc) — ./dbctl status로 상태를 확인한 뒤 ./dbctl rejoin $old"
+  fi
+  tools lab timeline --run-id "$id" --kind failover | sed 's/^/    /' || true
+  say "기존 Primary($old) 되살리기"
+  cmd_rejoin "$old"
+  if [ "$mode" = "manual" ]; then
+    docker compose start orchestrator >/dev/null 2>&1 || true
+  fi
+  tools verify
+}
+
+CHAOS=mysql-ha-chaos
+
+log_since() {
+  date -u -d '-3 sec' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ
+}
+
+save_logs() {
+  docker compose logs --timestamps --no-color --since "$1" orchestrator proxysql $NODES > "$2" 2>&1 || true
+}
+
+signal() {
+  local f=$1 out
+  shift
+  out=$("$@") || return 1
+  printf '%s\n' "$out" > "$f.tmp" && mv "$f.tmp" "$f"
+}
+
+crash_proxysql() {
+  local pid
+  pid=$(docker inspect -f '{{.State.Pid}}' "$(docker compose ps -q proxysql)")
+  [ "${pid:-0}" -gt 0 ] || die "ProxySQL이 실행 중이 아님"
+  docker run --rm --pid=host --entrypoint bash mysql-ha-tools:local -c "kill -KILL $pid && date +%s.%N"
+}
+
+chaos_attach() {
+  docker rm -f "$CHAOS" >/dev/null 2>&1 || true
+  docker run -d --rm --name "$CHAOS" --network "container:$1" --cap-add NET_ADMIN \
+    --entrypoint sleep mysql-ha-tools:local 3600 >/dev/null
+}
+
+chaos_isolate() {
+  docker exec "$CHAOS" sh -c "
+    tc qdisc replace dev eth0 root handle 1: prio bands 4 priomap 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 &&
+    tc qdisc add dev eth0 parent 1:4 handle 40: netem loss 100% &&
+    tc filter add dev eth0 parent 1:0 protocol ip prio 1 u32 match ip dst $1/32 flowid 1:1 &&
+    tc filter add dev eth0 parent 1:0 protocol arp prio 2 u32 match u32 0 0 flowid 1:1 &&
+    date +%s.%N"
+}
+
+chaos_heal() {
+  docker exec "$CHAOS" sh -c 'tc qdisc del dev eth0 root && date +%s.%N'
+}
+
+chaos_detach() {
+  docker rm -f "$CHAOS" >/dev/null 2>&1 || true
+}
+
+cmd_proxysql_crash_test() {
+  local label=restart id since
+  [ "${1:-}" = "--no-restart" ] && label=no-restart
+  check_docker
+  mkdir -p results/proxysql
+  id=$(tools lab next-id)
+  rm -f results/sig-*
+  if [ "$label" = "no-restart" ]; then
+    say "비교용: ProxySQL 재시작 정책을 잠시 끄고(restart=no) 같은 시험"
+    docker update --restart=no "$(docker compose ps -q proxysql)" >/dev/null
+  fi
+  since=$(log_since)
+  say "run $id: ProxySQL 6033으로 쓰는 중에 ProxySQL 프로세스를 Docker 밖에서 강제 종료 (OOM 같은 비정상 종료를 재현)"
+  local rc=0 base cid
+  base="results/proxysql/run-$(printf %04d "$id")"
+  tools lab proxysql-crash-test --run-id "$id" --label "$label" | while IFS= read -r line; do
+    case "$line" in
+      CRASH-NOW) signal "results/sig-$id-proxysql-crash" crash_proxysql || echo "    (ProxySQL 강제 종료 명령 실패)" ;;
+      SUMMARY*) echo "    ${line#SUMMARY }" ;;
+      *) echo "    $line" ;;
+    esac
+  done || rc=$?
+  save_logs "$since" "$base-logs.txt"
+  cid=$(docker compose ps -aq proxysql)
+  docker inspect -f '{{.State.FinishedAt}} {{.State.StartedAt}}' "$cid" > "$base-docker.txt"
+  echo "    ProxySQL 컨테이너: $(docker inspect -f '상태={{.State.Status}} 재시작 횟수={{.RestartCount}} 종료 코드={{.State.ExitCode}}' "$cid")"
+  if [ "$label" = "no-restart" ]; then
+    docker update --restart=on-failure "$cid" >/dev/null
+    docker compose up -d --wait proxysql >/dev/null 2>&1
+    say "재시작 정책을 되돌리고 ProxySQL을 다시 띄움"
+  fi
+  [ "$rc" = "0" ] || die "proxysql-crash-test 실패 (rc=$rc) — ./dbctl status로 상태 확인"
+  tools lab timeline --run-id "$id" --kind proxysql | sed 's/^/    /' || true
+  tools verify
+}
+
+cmd_partition_test() {
+  local timeout_ms="" hold=15 label=semi-24h release="" old id cid since
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --semi-timeout-ms) timeout_ms=$2; label="semi-${2}ms"; shift 2 ;;
+      --hold) hold=$2; shift 2 ;;
+      --release-hung) release=--release-hung; label="$label-release"; shift ;;
+      *) die "모르는 옵션: $1" ;;
+    esac
+  done
+  check_docker
+  mkdir -p results/partition
+  wait_healthy orchestrator >/dev/null 2>&1
+  old=$(tools primary)
+  [ -n "$old" ] || die "Primary를 찾을 수 없음 (./dbctl verify를 먼저 실행)"
+  id=$(tools lab next-id)
+  rm -f results/sig-*
+  cid=$(docker compose ps -q "$old")
+  chaos_attach "$cid"
+  since=$(log_since)
+  local rc=0
+  say "run $id: 쓰는 중에 네트워크에서 $old 분리. 기존 Primary 쪽에 남은 앱 1개만 계속 접속됨 (자동 전환 켜짐)"
+  tools lab partition-test --run-id "$id" --label "$label" --hold "$hold" $release \
+      ${timeout_ms:+--semi-timeout-ms "$timeout_ms"} | while IFS= read -r line; do
+    case "$line" in
+      "SIDE-IP "*) side_ip=${line#SIDE-IP } ;;
+      PARTITION-NOW) signal "results/sig-$id-partition-on" chaos_isolate "$side_ip" || echo "    (분리 명령 실패)" ;;
+      HEAL-NOW) signal "results/sig-$id-partition-off" chaos_heal || echo "    (분리 풀기 명령 실패)" ;;
+      CRASH-PROXYSQL-NOW) signal "results/sig-$id-proxysql-crash" crash_proxysql || echo "    (ProxySQL 강제 종료 명령 실패)" ;;
+      STONITH-NOW) signal "results/sig-$id-stonith" sh -c "docker kill -s KILL $cid >/dev/null 2>&1; date +%s.%N" ;;
+      SUMMARY*) echo "    ${line#SUMMARY }" ;;
+      *) echo "    $line" ;;
+    esac
+  done || rc=$?
+  chaos_detach
+  save_logs "$since" "results/partition/run-$(printf %04d "$id")-logs.txt"
+  [ "$rc" = "0" ] || die "partition-test 실패 (rc=$rc) — 분리는 풀었음. ./dbctl status로 상태 확인"
+  tools lab timeline --run-id "$id" --kind partition | sed 's/^/    /' || true
+  say "기존 Primary($old) 되살리기 (STONITH로 꺼 둔 상태)"
+  cmd_rejoin "$old"
+  tools verify
+}
+
+cmd_blip_test() {
+  local seconds=7 net="" label old id cid since
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --seconds) seconds=$2; shift 2 ;;
+      --net-timeout) net=$2; shift 2 ;;
+      *) die "모르는 옵션: $1" ;;
+    esac
+  done
+  label="blip-${seconds}s${net:+-net$net}"
+  check_docker
+  mkdir -p results/blip
+  wait_healthy orchestrator >/dev/null 2>&1
+  old=$(tools primary)
+  [ -n "$old" ] || die "Primary를 찾을 수 없음 (./dbctl verify 먼저)"
+  id=$(tools lab next-id)
+  rm -f results/sig-*
+  cid=$(docker compose ps -q "$old")
+  chaos_attach "$cid"
+  since=$(log_since)
+  local rc=0
+  say "run $id: 쓰는 중 $old의 네트워크를 ${seconds}초 동안 끊었다가 다시 연결"
+  tools lab blip-test --run-id "$id" --label "$label" --seconds "$seconds" \
+      ${net:+--net-timeout "$net"} | while IFS= read -r line; do
+    case "$line" in
+      "SIDE-IP "*) side_ip=${line#SIDE-IP } ;;
+      PARTITION-NOW) signal "results/sig-$id-partition-on" chaos_isolate "$side_ip" || echo "    (분리 명령 실패)" ;;
+      HEAL-NOW) signal "results/sig-$id-partition-off" chaos_heal || echo "    (분리 풀기 명령 실패)" ;;
+      STONITH-NOW) signal "results/sig-$id-stonith" sh -c "docker kill -s KILL $cid >/dev/null 2>&1; date +%s.%N" ;;
+      SUMMARY*) echo "    ${line#SUMMARY }" ;;
+      *) echo "    $line" ;;
+    esac
+  done || rc=$?
+  chaos_detach
+  save_logs "$since" "results/blip/run-$(printf %04d "$id")-logs.txt"
+  [ "$rc" = "0" ] || die "blip-test 실패 (rc=$rc) — 분리는 풀었음. ./dbctl status로 상태 확인"
+  if [ "$(docker inspect -f '{{.State.Running}}' "$cid" 2>/dev/null)" != "true" ]; then
+    say "자동 전환이 일어나 기존 Primary($old)를 STONITH로 껐으므로 Secondary로 되살림"
+    cmd_rejoin "$old"
+  fi
+  tools verify
+}
+
+cmd_kill() {
+  local node=${1:?usage: dbctl kill <node>}
+  docker compose kill -s KILL "$node"
+}
+
+cmd_doctor() {
+  check_docker
+  docker compose version
+  docker info --format 'Docker {{.ServerVersion}}, CPU {{.NCPU}}, 메모리 {{.MemTotal}} bytes, {{.OSType}}/{{.Architecture}}'
+  local port
+  for port in 6033 6034 6032 13306 13307 13308 3000 9090 3001; do
+    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+      echo "포트 $port: 이미 사용 중 (이 프로젝트가 쓰는 것이 아니면 .env에서 바꾸세요)"
+    else
+      echo "포트 $port: 비어 있음"
+    fi
+  done
+}
+
+usage() {
+  cat <<'EOF'
+usage: ./dbctl <command>
+  up                 .env 준비 → MySQL 3대 → 복제 구성 → ProxySQL, Orchestrator, 모니터링 → verify
+  verify             복제, semi-sync, 쓰기 전파, errant, ProxySQL 경로 확인
+  status             노드별 역할, 복제 상태, GTID
+  failover [--yes]   수동 전환 (가장 앞선 Secondary 승격)
+  rejoin <node>      기존 Primary를 Secondary로 되살림 (errant가 있으면 CLONE)
+  kill <node>        노드 강제 종료 (SIGKILL)
+  lab [--quick]      유실 예측 실험
+  failover-test [--manual]  ProxySQL로 쓰는 중에 Primary를 강제 종료하고 전환 → 유실, 쓰기 중단 시간 측정
+  partition-test [--semi-timeout-ms N] [--release-hung]
+                     쓰는 중에 Primary를 네트워크에서 분리 → split-brain이 생기는지 분리가 풀린 뒤까지 측정
+  proxysql-crash-test [--no-restart]
+                     쓰는 중에 ProxySQL을 강제 종료 → 재시작 정책으로 다시 쓰기를 받기까지 측정
+  blip-test [--seconds N] [--net-timeout N]
+                     쓰는 중에 Primary 네트워크를 N초 동안 끊었다가 다시 연결 → 자동 전환이 일어나는지 측정
+  sql <node>         노드에 admin으로 접속 (컨테이너 안 클라이언트)
+  proxysql-admin     ProxySQL 관리 콘솔
+  doctor             준비물, 포트 점검
+  down               전부 삭제 (볼륨 포함)
+EOF
+}
+
+cmd=${1:-help}
+shift || true
+case "$cmd" in
+  up)        cmd_up ;;
+  down)      cmd_down ;;
+  verify)    tools verify "$@" ;;
+  status)    tools status ;;
+  failover)  tools_tty failover "$@" ;;
+  rejoin)    cmd_rejoin "$@" ;;
+  kill)      cmd_kill "$@" ;;
+  failover-test) cmd_failover_test "$@" ;;
+  partition-test) cmd_partition_test "$@" ;;
+  proxysql-crash-test) cmd_proxysql_crash_test "$@" ;;
+  blip-test) cmd_blip_test "$@" ;;
+  lab)       . ./scripts/lab-host.sh ;;
+  sql)       tools_tty sql "$@" ;;
+  proxysql-admin) tools_tty proxysql-admin "$@" ;;
+  doctor)    cmd_doctor ;;
+  *)         usage ;;
+esac

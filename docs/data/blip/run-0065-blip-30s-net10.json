@@ -1,0 +1,38 @@
+{
+  "run_id": 65,
+  "label": "blip-30s-net10",
+  "old_primary": "mysql-1",
+  "blip_s": 30.0,
+  "replica_net_timeout": {
+    "mysql-2": 10,
+    "mysql-3": 10
+  },
+  "replica_io_not_yes_after_s": {
+    "mysql-2": 10.2,
+    "mysql-3": 10.2
+  },
+  "failover": true,
+  "new_primary": "mysql-3",
+  "new_writable_after_s": 25.8,
+  "writable_after": [
+    "mysql-1",
+    "mysql-3"
+  ],
+  "acked": 3885,
+  "lost": 0,
+  "unknown": 8,
+  "in_doubt_committed": 1,
+  "write_stop_s": 26.08,
+  "client_errors": {
+    "(2013, 'Lost connection to MySQL server during query (timed out)')": 5,
+    "(9001, 'Max connect timeout reached while reaching hostgroup 10 after ": 3
+  },
+  "times": {
+    "partition": 1798108470.9836738,
+    "heal": 1798108503.252142,
+    "stonith": 1798108533.190673,
+    "gap_start": 1798108470.953658,
+    "gap_end": 1798108497.028905
+  },
+  "time": "2026-12-24T10:35:37"
+}

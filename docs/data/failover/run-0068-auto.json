@@ -1,0 +1,38 @@
+{
+  "run_id": 68,
+  "failover": "auto",
+  "old_primary": "mysql-3",
+  "new_primary": "mysql-1",
+  "acked": 949,
+  "lost": 0,
+  "unknown": 8,
+  "in_doubt_committed": 0,
+  "write_stop_s": 26.2,
+  "last_ok_before_s": -2.29,
+  "kill_requested_t": 1798109514.0157442,
+  "kill_t": 1798109519.6279752,
+  "new_writable_seen_s": 23.48,
+  "gap_start_t": 1798109517.3383663,
+  "gap_end_t": 1798109543.5398002,
+  "proxysql_saw_new_writer_t": 1798109543.473566,
+  "client_errors": {
+    "(2013, 'Lost connection to MySQL server during query (timed out)')": 4,
+    "(9001, 'Max connect timeout reached while reaching hostgroup 10 after ": 4
+  },
+  "time": "2026-12-24T10:52:27",
+  "timeline_s": {
+    "container_exit": 0.0,
+    "replica_io_error": 12.99,
+    "orc_detect": 3.26,
+    "fence_start": 3.38,
+    "fence_end": 4.89,
+    "promote_start": 13.63,
+    "repoint_start": 14.56,
+    "repoint_end": 22.49,
+    "open_writes": 25.23,
+    "proxysql_saw_new_writer": 25.64,
+    "first_ok_after": 25.7,
+    "kill_command_returned": 1.79
+  },
+  "timeline_zero": "컨테이너 종료 시각(Docker 기록) = 0초"
+}

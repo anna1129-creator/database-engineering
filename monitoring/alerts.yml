@@ -1,0 +1,65 @@
+groups:
+  - name: mysql-ha
+    rules:
+      - alert: MySQLDown
+        expr: mysql_up == 0
+        for: 15s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.node }} 접속 불가"
+
+      - alert: WritableNodeCountNotOne
+        expr: count(mysql_global_variables_read_only == 0) != 1 or absent(mysql_global_variables_read_only == 0)
+        for: 10s
+        labels: { severity: critical }
+        annotations:
+          summary: "쓰기 가능 노드가 1대가 아님 (0 = 쓰기 불가, 2 이상 = split-brain 위험)"
+
+      - alert: ReplicaThreadStopped
+        expr: (mysql_slave_status_replica_io_running == 0 or mysql_slave_status_replica_sql_running == 0) and on(node) mysql_global_variables_read_only == 1
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.node }} 복제 스레드 멈춤 (IO 또는 SQL)"
+
+      - alert: ReplicationLagHigh
+        expr: mysql_slave_status_seconds_behind_source > 5
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.node }} 복제 지연 {{ $value }}초 (ProxySQL 읽기 제외 기준과 같은 5초)"
+
+      - alert: ReplicationLagCritical
+        expr: mysql_slave_status_seconds_behind_source > 30
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.node }} 복제 지연 {{ $value }}초 — 전환 때 relay log 적용 시간이 길어짐"
+
+      - alert: SemiSyncOff
+        expr: mysql_global_status_rpl_semi_sync_source_status == 0 and on(node) mysql_global_variables_read_only == 0
+        for: 0s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.node }}(Primary) semi-sync 꺼짐 → 유실 구간이 생김"
+
+      - alert: SemiSyncNoClients
+        expr: mysql_global_status_rpl_semi_sync_source_clients < 1 and on(node) mysql_global_variables_read_only == 0
+        for: 10s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.node }}(Primary) 에 ack 할 Secondary 가 없음 → 다음 커밋부터 멈춤"
+
+      - alert: SemiSyncNoAckCommits
+        expr: increase(mysql_global_status_rpl_semi_sync_source_no_tx[5m]) > 0
+        for: 0s
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.node }} 에서 ack 없이 확정된 커밋 발생"
+
+      - alert: ConnectionsHigh
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.node }} 연결 수 80% 초과"

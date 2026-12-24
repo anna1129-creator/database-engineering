@@ -1,0 +1,84 @@
+{
+  "run_id": 59,
+  "label": "semi-1000ms",
+  "semi_timeout_ms": 1000,
+  "release_hung": false,
+  "old_primary": "mysql-2",
+  "new_primary": "mysql-3",
+  "side_client_ip": "172.30.0.134",
+  "new_writable_after_partition_s": 25.52,
+  "main": {
+    "acked": 8785,
+    "lost": 0,
+    "unknown": 12,
+    "in_doubt_committed": 4,
+    "write_stop_s": 26.3,
+    "client_errors": {
+      "(2013, 'Lost connection to MySQL server during query (timed out)')": 4,
+      "(9001, 'Max connect timeout reached while reaching hostgroup 10 after ": 4,
+      "(2013, 'Lost connection to MySQL server during query')": 4
+    }
+  },
+  "side": {
+    "acked": 10096,
+    "lost": 9613,
+    "unknown": 4,
+    "in_doubt_committed": 0,
+    "acked_after_partition": 9614,
+    "acked_after_partition_missing_on_new": 9613,
+    "hung_until_stonith_s": [],
+    "client_errors": {
+      "(1290, 'The MySQL server is running with the --read-only option so it ": 4,
+      "connect (2003, \"Can't connect to MySQL server on '172.30.0.130' ([Er": 2,
+      "connect (2003, \"Can't connect to MySQL server on '172.30.0.130' (tim": 2
+    }
+  },
+  "observations": {
+    "writable_after_heal": [
+      "mysql-2",
+      "mysql-3"
+    ],
+    "proxysql_after_heal": [
+      "10:mysql-3:ONLINE",
+      "20:mysql-1:ONLINE"
+    ],
+    "route_6033_after_heal": {
+      "mysql-3": 10
+    },
+    "alert_writable_not_one_after_heal_s": 12.7,
+    "proxysql_back_s": 2.09,
+    "proxysql_after_restart": [
+      "10:mysql-3:ONLINE",
+      "20:mysql-1:ONLINE"
+    ],
+    "route_6033_after_restart": {
+      "mysql-3": 20
+    },
+    "super_read_only_on_old": "ok (0.1s)"
+  },
+  "times": {
+    "partition": 1798107625.5476453,
+    "new_writable_seen": 1798107651.066134,
+    "gap_start": 1798107625.5220606,
+    "gap_end": 1798107651.823127,
+    "heal": 1798107671.1440506,
+    "proxysql_crash": 1798107687.6295733,
+    "proxysql_back": 1798107689.7196212,
+    "stonith": 1798107695.5718625
+  },
+  "time": "2026-12-24T10:21:39",
+  "timeline_s": {
+    "container_exit": null,
+    "replica_io_error": 16.75,
+    "orc_detect": 3.38,
+    "fence_start": 12.37,
+    "fence_end": 14.7,
+    "promote_start": 17.16,
+    "repoint_start": 17.44,
+    "repoint_end": null,
+    "open_writes": 25.37,
+    "proxysql_saw_new_writer": null,
+    "first_ok_after": 26.28
+  },
+  "timeline_zero": "분리 시각 = 0초"
+}

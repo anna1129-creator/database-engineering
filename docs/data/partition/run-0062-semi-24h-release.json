@@ -1,0 +1,86 @@
+{
+  "run_id": 62,
+  "label": "semi-24h-release",
+  "semi_timeout_ms": 86400000,
+  "release_hung": true,
+  "old_primary": "mysql-2",
+  "new_primary": "mysql-3",
+  "side_client_ip": "172.30.0.134",
+  "new_writable_after_partition_s": 25.65,
+  "main": {
+    "acked": 3331,
+    "lost": 0,
+    "unknown": 12,
+    "in_doubt_committed": 4,
+    "write_stop_s": 25.71,
+    "client_errors": {
+      "(2013, 'Lost connection to MySQL server during query (timed out)')": 4,
+      "(9001, 'Max connect timeout reached while reaching hostgroup 10 after ": 4,
+      "(2013, 'Lost connection to MySQL server during query')": 4
+    }
+  },
+  "side": {
+    "acked": 1655,
+    "lost": 1301,
+    "unknown": 16,
+    "in_doubt_committed": 0,
+    "acked_after_partition": 1301,
+    "acked_after_partition_missing_on_new": 1301,
+    "hung_until_stonith_s": [],
+    "client_errors": {
+      "(1290, 'The MySQL server is running with the --read-only option so it ": 16,
+      "connect (2013, 'Lost connection to MySQL server during query ([Errno": 2,
+      "connect (2003, \"Can't connect to MySQL server on '172.30.0.130' ([Er": 2,
+      "connect (2003, \"Can't connect to MySQL server on '172.30.0.130' (tim": 4
+    }
+  },
+  "observations": {
+    "released_hung_t": 1798108091.8485737,
+    "writable_after_heal": [
+      "mysql-2",
+      "mysql-3"
+    ],
+    "proxysql_after_heal": [
+      "10:mysql-3:ONLINE",
+      "20:mysql-1:ONLINE"
+    ],
+    "route_6033_after_heal": {
+      "mysql-3": 10
+    },
+    "alert_writable_not_one_after_heal_s": 13.9,
+    "proxysql_back_s": 5.26,
+    "proxysql_after_restart": [
+      "10:mysql-3:ONLINE",
+      "20:mysql-1:ONLINE"
+    ],
+    "route_6033_after_restart": {
+      "mysql-3": 20
+    },
+    "super_read_only_on_old": "ok (0.4s)"
+  },
+  "times": {
+    "partition": 1798108048.1414168,
+    "new_writable_seen": 1798108073.7904625,
+    "gap_start": 1798108048.1260664,
+    "gap_end": 1798108073.831812,
+    "heal": 1798108104.693222,
+    "proxysql_crash": 1798108132.7431707,
+    "proxysql_back": 1798108138.0030372,
+    "stonith": 1798108153.8208818
+  },
+  "time": "2026-12-24T10:29:17",
+  "timeline_s": {
+    "container_exit": null,
+    "replica_io_error": 16.01,
+    "orc_detect": 3.07,
+    "fence_start": 11.74,
+    "fence_end": 13.92,
+    "promote_start": 16.31,
+    "repoint_start": 16.57,
+    "repoint_end": null,
+    "open_writes": 25.23,
+    "proxysql_saw_new_writer": null,
+    "first_ok_after": 25.69
+  },
+  "timeline_zero": "분리 시각 = 0초"
+}

@@ -1,0 +1,21 @@
+ Container mysql-ha-tools-run-197256f8b3c9 Creating 
+ Container mysql-ha-tools-run-197256f8b3c9 Created 
+08:25:11.748 0단계: 장애 확인 + 옛 Primary(mysql-1) 차단
+08:25:11.915     mysql-2: IO=Connecting Last_IO_Error=Error reconnecting to source 'repl@mysql-1:3306'. This was attempt 1/8640, with 
+08:25:12.077     mysql-3: IO=Connecting Last_IO_Error=Error reconnecting to source 'repl@mysql-1:3306'. This was attempt 1/8640, with 
+08:25:12.114 fence mysql-1: ProxySQL 에서 OFFLINE_HARD (이 노드로 가는 길 끊음)
+08:25:14.810 fence mysql-1: 닿지 않음 (죽었거나 분리됨)
+08:25:14.814 1단계: 가장 앞선 Secondary 고르기 (executed ∪ received 비교)
+08:25:15.015     mysql-2 all=69981f0f-fdd6-11f1-a20b-1a8916fc4cf5:1-1433,\n6a3bdc05-fdd6-11f1-8afa-8a98f29385da:1-33579,\n6ac08a59-fdd6-11f1-85c7-aaf84bccbf9d:1-1228
+08:25:15.142     mysql-3 all=69981f0f-fdd6-11f1-a20b-1a8916fc4cf5:1-1433,\n6a3bdc05-fdd6-11f1-8afa-8a98f29385da:1-33579,\n6ac08a59-fdd6-11f1-85c7-aaf84bccbf9d:1-1228
+08:25:15.262     후보 = mysql-2
+08:25:15.266 2단계: mysql-2 의 relay log 다 적용하기 (이 동안 재시작 금지)
+08:25:15.349     received 전부 적용됨
+08:25:15.352 3단계: mysql-2 승격 (쓰기는 아직 닫힌 채)
+08:25:19.589     super_read_only=1, 복제 설정 삭제
+08:25:19.593 4단계: 나머지 Secondary 를 mysql-2 에 붙이기
+08:25:20.387     mysql-3 → mysql-2 IO=Yes SQL=Yes, errant 없음
+08:25:20.391 5단계: mysql-2 쓰기 열기 (ProxySQL 은 read_only 를 보고 자동으로 따라감)
+08:25:21.774 open-writes mysql-2: read_only=0, semi-sync clients=1
+08:25:22.855     ProxySQL writer = mysql-2
+08:25:22.871 failover 끝: mysql-1 → mysql-2 (13.45초). 옛 Primary 는 ./dbctl rejoin mysql-1

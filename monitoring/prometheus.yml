@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: mysql
+    static_configs:
+      - targets: ["exporter-1:9104"]
+        labels: { node: mysql-1 }
+      - targets: ["exporter-2:9104"]
+        labels: { node: mysql-2 }
+      - targets: ["exporter-3:9104"]
+        labels: { node: mysql-3 }
+
+  - job_name: proxysql
+    static_configs:
+      - targets: ["proxysql:6070"]

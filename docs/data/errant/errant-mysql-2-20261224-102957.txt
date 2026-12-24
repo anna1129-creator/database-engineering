@@ -1,0 +1,4 @@
+node=mysql-2 primary=mysql-3 errant=2c901e1f-fe5a-11f1-8289-a62d90076d30:20747-22051
+binlog.000001	181	No
+binlog.000002	7183785	No
+binlog.000003	278	No

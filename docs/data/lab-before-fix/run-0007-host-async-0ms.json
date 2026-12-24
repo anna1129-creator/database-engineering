@@ -1,0 +1,41 @@
+{
+  "run_id": 7,
+  "mode": "async",
+  "delay_ms": 0,
+  "failure": "host",
+  "threads": 8,
+  "primary": "mysql-1",
+  "promoted_candidate": "mysql-3",
+  "acked": 1569,
+  "unknown": 8,
+  "lambda_per_s": 224.8,
+  "commit_p50_ms": 32.19,
+  "commit_p99_ms": 88.4,
+  "w_best_ms": 16.33,
+  "predicted_lost": 3.7,
+  "predicted_lost_by_delay": 0.0,
+  "lost": 0,
+  "in_doubt_committed": 0,
+  "sbs_max": 3,
+  "nodes": {
+    "mysql-2": {
+      "lost": 0,
+      "in_doubt_committed": 0,
+      "applied_ok": true,
+      "w_mean_ms": 17.55,
+      "w_p99_ms": 42.12,
+      "sbs_max": 3,
+      "samples": 23
+    },
+    "mysql-3": {
+      "lost": 0,
+      "in_doubt_committed": 0,
+      "applied_ok": true,
+      "w_mean_ms": 16.33,
+      "w_p99_ms": 37.68,
+      "sbs_max": 3,
+      "samples": 23
+    }
+  },
+  "time": "2026-12-22T07:44:59"
+}

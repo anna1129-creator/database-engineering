@@ -1,0 +1,181 @@
+name: mysql-ha
+
+x-mysql: &mysql
+  image: mysql:8.4.13-oraclelinux9
+  environment:
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run ./dbctl up or fill .env}
+    MYSQL_ROOT_HOST: localhost
+  healthcheck:
+    test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+    start_period: 120s
+  mem_limit: 768m
+  dns_opt: ["timeout:1", "attempts:1"]
+  networks: [dbnet]
+
+x-exporter: &exporter
+  image: prom/mysqld-exporter:v0.21.0
+  environment:
+    MYSQLD_EXPORTER_PASSWORD: ${MONITOR_PASSWORD:?run ./dbctl up or fill .env}
+  mem_limit: 64m
+  networks: [dbnet]
+
+x-tools-env: &tools-env
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run ./dbctl up or fill .env}
+  REPL_PASSWORD: ${REPL_PASSWORD:?run ./dbctl up or fill .env}
+  APP_PASSWORD: ${APP_PASSWORD:?run ./dbctl up or fill .env}
+  MONITOR_PASSWORD: ${MONITOR_PASSWORD:?run ./dbctl up or fill .env}
+  ORC_PASSWORD: ${ORC_PASSWORD:?run ./dbctl up or fill .env}
+  CLONE_PASSWORD: ${CLONE_PASSWORD:?run ./dbctl up or fill .env}
+  PROXYSQL_ADMIN_PASSWORD: ${PROXYSQL_ADMIN_PASSWORD:?run ./dbctl up or fill .env}
+  DB_ACCOUNT_HOST: ${DB_ACCOUNT_HOST:-172.30.0.128/255.255.255.128}
+  NODES: "mysql-1 mysql-2 mysql-3"
+
+services:
+  mysql-1:
+    <<: *mysql
+    hostname: mysql-1
+    command: ["--server-id=1", "--report-host=mysql-1"]
+    ports:
+      - "127.0.0.1:${MYSQL1_PORT:-13306}:3306"
+    volumes:
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - mysql-1-data:/var/lib/mysql
+
+  mysql-2:
+    <<: *mysql
+    hostname: mysql-2
+    command: ["--server-id=2", "--report-host=mysql-2"]
+    ports:
+      - "127.0.0.1:${MYSQL2_PORT:-13307}:3306"
+    volumes:
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - mysql-2-data:/var/lib/mysql
+
+  mysql-3:
+    <<: *mysql
+    hostname: mysql-3
+    command: ["--server-id=3", "--report-host=mysql-3"]
+    ports:
+      - "127.0.0.1:${MYSQL3_PORT:-13308}:3306"
+    volumes:
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - mysql-3-data:/var/lib/mysql
+
+  proxysql:
+    image: proxysql/proxysql:3.1.14
+    hostname: proxysql
+    restart: on-failure
+    entrypoint: ["/bin/sh", "/etc/proxysql-template/entrypoint.sh"]
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?run ./dbctl up or fill .env}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD:?run ./dbctl up or fill .env}
+      PROXYSQL_ADMIN_PASSWORD: ${PROXYSQL_ADMIN_PASSWORD:?run ./dbctl up or fill .env}
+    volumes:
+      - ./proxysql:/etc/proxysql-template:ro
+    ports:
+      - "${PUBLIC_BIND:-0.0.0.0}:${PROXYSQL_RW_PORT:-6033}:6033"
+      - "${PUBLIC_BIND:-0.0.0.0}:${PROXYSQL_RO_PORT:-6034}:6034"
+      - "127.0.0.1:${PROXYSQL_ADMIN_PORT:-6032}:6032"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6033'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+    networks: [dbnet]
+
+  orchestrator:
+    image: mysql-ha-tools:local
+    hostname: orchestrator
+    command: ["/opt/mysql-ha/ops", "orchestrator"]
+    environment: *tools-env
+    volumes:
+      - ./ops:/opt/mysql-ha:ro
+    ports:
+      - "127.0.0.1:${ORCHESTRATOR_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/status"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 192m
+    dns_opt: ["timeout:1", "attempts:1"]
+    networks: [dbnet]
+
+  exporter-1:
+    <<: *exporter
+    command: ["--mysqld.address=mysql-1:3306", "--mysqld.username=monitor"]
+    depends_on: { mysql-1: { condition: service_healthy } }
+
+  exporter-2:
+    <<: *exporter
+    command: ["--mysqld.address=mysql-2:3306", "--mysqld.username=monitor"]
+    depends_on: { mysql-2: { condition: service_healthy } }
+
+  exporter-3:
+    <<: *exporter
+    command: ["--mysqld.address=mysql-3:3306", "--mysqld.username=monitor"]
+    depends_on: { mysql-3: { condition: service_healthy } }
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=1d
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    mem_limit: 256m
+    networks: [dbnet]
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?run ./dbctl up or fill .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DATABASE_WAL: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/mysql-ha.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    mem_limit: 512m
+    networks: [dbnet]
+
+  tools:
+    build:
+      context: ./tools
+    image: mysql-ha-tools:local
+    profiles: ["tools"]
+    entrypoint: ["/opt/mysql-ha/ops"]
+    environment: *tools-env
+    volumes:
+      - ./ops:/opt/mysql-ha:ro
+      - ./results:/results
+    mem_limit: 256m
+    dns_opt: ["timeout:1", "attempts:1"]
+    networks: [dbnet]
+
+networks:
+  dbnet:
+    ipam:
+      config:
+        - subnet: ${DB_SUBNET:-172.30.0.0/24}
+          ip_range: ${DB_IP_RANGE:-172.30.0.128/25}
+          gateway: ${DB_GATEWAY:-172.30.0.1}
+
+volumes:
+  mysql-1-data:
+  mysql-2-data:
+  mysql-3-data:
