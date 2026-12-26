@@ -25,7 +25,7 @@ flowchart LR
     M1[("mysql-1<br/>Primary")]
     M2[("mysql-2<br/>Secondary")]
     M3[("mysql-3<br/>Secondary")]
-    ORC["Orchestrator<br/>감시, 자동 전환"]
+    ORC["Orchestrator<br/>상태 확인, 자동 전환"]
     MON["mysqld_exporter ×3 → Prometheus → Grafana"]
   end
   C -->|"6033 / 6034"| PX
@@ -47,7 +47,7 @@ flowchart LR
 | 컨테이너 | 이미지 | 메모리 상한 | 역할 |
 |---|---|---|---|
 | mysql-1, 2, 3 | `mysql:8.4.13-oraclelinux9` | 768MiB | DB. 세 대 모두 같은 설정 파일을 쓰고, 역할은 실행 중에 정합니다 |
-| proxysql | `proxysql/proxysql:3.1.14` | 384MiB | 외부 접속 입구, 쓰기 노드 추적, 읽기 분산 |
+| proxysql | `proxysql/proxysql:3.1.14` | 384MiB | 외부 접속 입구, Primary 추적, 읽기 분산 |
 | orchestrator | `mysql-ha-tools:local` (직접 빌드) | 192MiB | Primary 장애 감지와 자동 전환 |
 | exporter-1, 2, 3 | `prom/mysqld-exporter:v0.21.0` | 각 64MiB | MySQL 지표 수집 |
 | prometheus | `prom/prometheus:v3.17.0` | 256MiB | 지표 저장, 알림 규칙 평가 |
@@ -58,18 +58,18 @@ flowchart LR
 
 ## 3. 결정과 트레이드오프
 
-| 결정 | 선택 | 이유 | 대가 |
+| 결정 | 선택 | 이유 | 트레이드오프 |
 |---|---|---|---|
 | DB | MySQL 8.4 LTS | 과제의 추가 요건이 MySQL 모니터링을 요구하고, 2032년까지 지원되는 LTS입니다 | 8.4에서 `SHOW SLAVE STATUS` 같은 예전 문법이 없어져 도구 버전을 가려야 했습니다 |
 | 이미지 | `8.4.13-oraclelinux9` 태그로 고정 | 채점자와 같은 이미지를 쓰고, amd64와 arm64를 모두 제공합니다 | 패치가 나오면 직접 올려야 합니다 |
 | 구성 도구 | Docker Compose | 채점자 준비물이 Docker 하나이고, 장애 재현(`docker kill`)이 쉽습니다 | 호스트가 1대라 장애 도메인이 하나입니다 (6장) |
 | Secondary 수 | 2대 | 1대가 고장 나도 남은 1대가 ack해서 semi-sync 보호가 이어지는 최소 수입니다 | 메모리 |
-| semi-sync timeout | 24시간 (`86400000`ms) | ack 응답을 받지 못했을 때 async로 떨어져 유실 구간이 생기는 것을 막습니다 | Secondary 2대가 동시에 응답하지 않으면 쓰기가 멈춥니다 (알림으로 감시) |
-| 프록시 | ProxySQL | `read_only`를 1초마다 확인해 쓰기 노드를 스스로 따라가고, 복제 지연 기준으로 읽기 노드를 뺍니다 | 설정 항목이 많습니다 |
+| semi-sync timeout | 24시간 (`86400000`ms) | ack 응답을 받지 못했을 때 async로 떨어져 유실 구간이 생기는 것을 막습니다 | Secondary 2대가 동시에 응답하지 않으면 쓰기가 멈춥니다 (알림으로 확인) |
+| 프록시 | ProxySQL | `read_only`를 1초마다 확인해 Primary를 스스로 따라가고, 복제 지연이 큰 Secondary를 읽기에서 뺍니다 | 설정 항목이 많습니다 |
 | 자동 전환 | Orchestrator (2026년부터 ProxySQL이 유지보수) | 토폴로지 인식, relay log 적용 전 승격 금지, hook | 1대로 운영하면 Orchestrator 자체가 단일 장애점입니다. 꺼져도 DB와 복제는 영향이 없습니다 |
 | ProxySQL 장애 대비 | 1대 + 재시작 정책 `restart: on-failure` | 외부 접속의 유일한 입구라, 프로세스가 죽으면 Docker가 바로 다시 띄우게 했습니다. 강제 종료 시험에서 쓰기 중단 시간은 2.6 ~ 7.78초, 유실은 0건이었습니다 | 다시 뜨는 동안 쓰기와 읽기가 모두 멈춥니다. 운영에서는 여러 대를 두고 앞에 로드밸런서를 둡니다 |
-| MySQL 재시작 정책 | 두지 않음 | 장애가 난 노드가 저절로 다시 뜨지 않게 해서, `rejoin`이 errant를 확인한 뒤에만 되살립니다. 전환 중에 후보 Secondary가 재시작되면 `relay_log_recovery`가 아직 적용하지 않은 relay log를 버리는데, 그런 재시작도 생기지 않습니다 | 프로세스가 죽은 Secondary도 사람이 다시 띄워야 합니다 |
-| DNS 조회 시간 | MySQL, Orchestrator, 운영 스크립트 컨테이너에 `dns_opt: ["timeout:1", "attempts:1"]` | 없어진 컨테이너의 이름을 조회하면 16.0초 뒤에 실패했고, 그동안 Secondary의 `STOP REPLICA`가 끝나지 않아 전환이 기다렸습니다. 2.0초로 줄이자 자동 전환의 쓰기 중단 시간이 14.75 ~ 26.2초(10회)에서 11.02 ~ 12.41초(3회)가 되었습니다 | DNS가 1초 안에 답하지 않으면 다시 묻지 않고 실패합니다. 이때 복제는 5초 뒤에 다시 접속합니다 |
+| MySQL 재시작 정책 | 두지 않음 | 장애가 난 노드가 저절로 다시 뜨지 않게 해서, `rejoin`이 errant를 확인한 뒤에만 다시 붙입니다. 전환 중에 후보 Secondary가 재시작되면 `relay_log_recovery`가 아직 적용하지 않은 relay log를 버리는데, 그런 재시작도 생기지 않습니다 | 프로세스가 죽은 Secondary도 사람이 다시 띄워야 합니다 |
+| DNS 조회 시간 | MySQL, Orchestrator, 운영 스크립트 컨테이너에 `dns_opt: ["timeout:1", "attempts:1"]` | 없어진 컨테이너 이름을 DNS로 조회하면 16.0초 뒤에 실패했고, 그동안 Secondary의 `STOP REPLICA`가 끝나지 않아 전환이 기다렸습니다. 2.0초로 줄이자 자동 전환의 쓰기 중단 시간이 14.75 ~ 26.2초(10회)에서 11.02 ~ 12.41초(3회)가 되었습니다 | DNS가 1초 안에 답하지 않으면 다시 묻지 않고 실패합니다. 이때 복제는 5초 뒤에 다시 접속합니다 |
 | 메모리 상한 | 컨테이너마다 `mem_limit` | 한 컨테이너가 다른 컨테이너의 몫까지 쓰지 못하게 합니다. Grafana는 256MiB에서 상한에 걸려 swap을 쓰며 CPU를 245% 써서 512MiB로 올렸습니다 | 상한 합계(3,840MiB)가 WSL 메모리(3,816MiB)보다 조금 커서, 모든 컨테이너가 동시에 상한까지 쓰는 경우는 막지 못합니다 |
 
 ## 4. 복제 설정과 이유
@@ -84,9 +84,9 @@ flowchart LR
 | `relay_log_recovery` | ON | Secondary가 비정상 종료되면 반쯤 쓰인 relay log를 버리고 Primary에서 다시 받습니다. 단, Primary가 없는 상태에서 후보 Secondary를 재시작하면 아직 적용하지 않은 relay log도 버리므로, 전환 중에는 후보를 재시작하지 않습니다 |
 | `replica_preserve_commit_order`, `replica_parallel_workers` | ON, 4 | 병렬로 적용해도 Primary의 커밋 순서를 지킵니다. 전환 시점의 Secondary 상태가 Primary의 어느 과거 시점과 정확히 같습니다 |
 | `replica_net_timeout` + `SOURCE_HEARTBEAT_PERIOD` | 10초 + 2초 | 네트워크만 끊겨 종료 신호가 오지 않아도 10초 안에 Primary 상실을 알아챕니다 (기본 60초). 5초로 줄이면 오래 끊긴 경우의 쓰기 중단 시간은 6.1초 줄었지만, 8초가 안 되는 끊김에도 자동 전환이 일어났습니다 ([results.md](results.md) 4장) |
-| `read_only` (설정 파일) | ON | **어느 노드든 재시작하면 쓰기 불가 상태로 올라옵니다.** 재시작한 기존 Primary가 쓰기를 받는 split-brain을 막습니다 |
+| `read_only` (설정 파일) | ON | **어느 노드든 재시작하면 read_only=ON으로 올라옵니다.** 재시작한 기존 Primary가 쓰기를 받는 split-brain을 막습니다 |
 | `super_read_only` (`SET PERSIST`) | ON | 관리자 계정의 실수 쓰기까지 막아 Secondary에 errant GTID가 생기지 않게 합니다. 설정 파일이 아니라 PERSIST로 둔 이유는 이미지의 첫 초기화 단계에서 계정을 만들어야 하기 때문입니다 |
-| 쓰기 열기 | `SET GLOBAL read_only=OFF` (PERSIST 아님) | 현재 Primary 한 대만, `ops/open-writes.sh` 한 곳에서만 엽니다. semi-sync Secondary가 0대면 열지 않습니다 |
+| read_only 끄기 | `SET GLOBAL read_only=OFF` (PERSIST 아님) | 현재 Primary 한 대만, `ops/open-writes.sh` 한 곳에서만 끕니다. semi-sync Secondary가 0대면 끄지 않습니다 |
 | `rpl_semi_sync_source_wait_point` | AFTER_SYNC | binlog를 디스크에 쓴 뒤, 엔진 커밋 전에 ack 응답을 기다립니다. OK를 받은 커밋은 반드시 Secondary 1대 이상의 relay log에 있고, ack 전에는 다른 세션도 그 데이터를 보지 못합니다 |
 | `rpl_semi_sync_source_wait_for_replica_count` | 1 | 2대 중 1대만 ack하면 됩니다. 1대가 죽어도 쓰기가 계속됩니다 |
 | `rpl_semi_sync_source_timeout` | 86400000 (24시간) | 기본값 10초면 Secondary가 잠깐 늦을 때 async로 떨어져 유실 구간이 생깁니다 |
@@ -134,11 +134,11 @@ sequenceDiagram
 
 ## 7. 전환과 쓰기 차단
 
-- 수동: [runbook-failover.md](runbook-failover.md). 0단계 차단 → 1단계 후보 선택 → 2단계 relay log 적용 → 3단계 승격 → 4단계 나머지 Secondary 재연결 → 5단계 쓰기 열기 순서입니다.
-- 자동: Orchestrator가 장애를 감지하면 `PreFailoverProcesses`로 `ops fence`(0단계)를 실행합니다. 후보 선택과 relay log 대기는 Orchestrator가 직접 하고, 그다음 `PostMasterFailoverProcesses`로 `ops promote`(3~5단계)를 실행합니다. `ApplyMySQLPromotionAfterMasterFailover=false`로 두어, 쓰기는 semi-sync 연결을 확인한 스크립트만 엽니다.
-- 강제 종료(STONITH): 자동 전환의 차단은 ProxySQL 경로와 `super_read_only`까지입니다. 컨테이너를 강제 종료하려면 Docker 권한이 필요한데, 이 권한을 Orchestrator 컨테이너에 주지 않았습니다. 그래서 분리가 풀린 뒤 기존 Primary가 쓰기 가능 상태로 남으면(분리 시험 6회 모두) `WritableNodeCountNotOne` 알림을 보고 사람이 `./dbctl kill`로 강제 종료합니다.
+- 수동: [runbook-failover.md](runbook-failover.md). 0단계 차단 → 1단계 후보 선택 → 2단계 relay log 적용 → 3단계 승격 → 4단계 나머지 Secondary 재연결 → 5단계 read_only 끄기 순서입니다.
+- 자동: Orchestrator가 장애를 감지하면 `PreFailoverProcesses`로 `ops fence`(0단계)를 실행합니다. 후보 선택과 relay log 대기는 Orchestrator가 직접 하고, 그다음 `PostMasterFailoverProcesses`로 `ops promote`(3~5단계)를 실행합니다. `ApplyMySQLPromotionAfterMasterFailover=false`로 두어, read_only는 semi-sync 연결을 확인한 스크립트만 끕니다.
+- 강제 종료(STONITH): 자동 전환의 차단은 ProxySQL 경로와 `super_read_only`까지입니다. 컨테이너를 강제 종료하려면 Docker 권한이 필요한데, 이 권한을 Orchestrator 컨테이너에 주지 않았습니다. 그래서 분리가 풀린 뒤 기존 Primary가 read_only=0인 채로 남으면(분리 시험 6회 모두) `WritableNodeCountNotOne` 알림을 보고 사람이 `./dbctl kill`로 강제 종료합니다.
 - 측정: 쓰는 중에 Primary를 강제 종료했을 때 쓰기 중단 시간은 자동 전환이 DNS 옵션을 넣기 전 14.75 ~ 26.2초(10회), 넣은 뒤 11.02 ~ 12.41초(3회)였습니다. 수동 전환은 넣기 전 15.93 ~ 35.25초(4회), 넣은 뒤 13.8초(1회)였습니다 ([results.md](results.md#2-장애-전환-시험-dbctl-failover-test)).
-- 되살리기: `./dbctl rejoin <노드>`는 노드가 `read_only`로 올라온 것을 확인합니다. 그다음 `GTID_SUBTRACT(기존 노드, 새 Primary)`가 비어 있으면 그대로 Secondary로 붙이고, 아니면 CLONE으로 새 Primary를 통째로 복사합니다.
+- 다시 붙이기: `./dbctl rejoin <노드>`는 노드가 `read_only`로 올라온 것을 확인합니다. 그다음 `GTID_SUBTRACT(기존 노드, 새 Primary)`가 비어 있으면 그대로 Secondary로 붙이고, 아니면 CLONE으로 새 Primary를 통째로 복사합니다.
 
 ## 8. 보안
 

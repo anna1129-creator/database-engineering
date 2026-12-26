@@ -11,7 +11,7 @@ confirm() {
 }
 
 if w=$(current_primary) && [ -n "$w" ]; then
-  die "$w: 살아 있고 쓰기 가능 → 장애 전환 상황이 아님 (계획된 교체라면 Primary를 먼저 내리세요)"
+  die "$w: 살아 있고 read_only=0 → 장애 전환 상황이 아님 (계획된 교체라면 Primary를 먼저 내리세요)"
 fi
 
 old=""
@@ -52,11 +52,11 @@ if wait_gtid "$best" "$received" 20; then
   log "    received 전부 적용됨"
 else
   state=$(replica_field "$best" Replica_SQL_Running_State)
-  log "    20초 안에 다 못 맞춤 (SQL 상태: $state) — 마지막 트랜잭션을 다 받지 못한 경우일 수 있음"
+  log "    20초 안에 다 적용하지 못함 (SQL 상태: $state) — 마지막 트랜잭션을 다 받지 못한 경우일 수 있음"
   case "$state" in *"read all relay log"*) ;; *) die "relay log 적용이 끝나지 않음" ;; esac
 fi
 
-confirm "3단계: $best 승격 (쓰기는 아직 닫힌 채)"
+confirm "3단계: $best 승격 (read_only는 아직 켠 채)"
 q "$best" "STOP REPLICA; RESET REPLICA ALL; SET GLOBAL rpl_semi_sync_source_enabled = ON"
 log "    super_read_only=$(var "$best" super_read_only), 복제 설정 삭제"
 
@@ -70,7 +70,7 @@ for n in $candidates; do
   log "    $n → $best IO=Yes SQL=Yes, errant 없음"
 done
 
-confirm "5단계: $best 쓰기 열기 (ProxySQL은 read_only를 보고 자동으로 따라감)"
+confirm "5단계: $best read_only 끄기 (ProxySQL은 read_only를 보고 자동으로 따라감)"
 . "$OPS_DIR/open-writes.sh" "$best"
 for i in $(seq 1 10); do
   w=$(pq "SELECT hostname FROM runtime_mysql_servers WHERE hostgroup_id=$WRITER_HG AND status='ONLINE'")
@@ -78,4 +78,4 @@ for i in $(seq 1 10); do
   sleep 0.5
 done
 log "    ProxySQL writer = ${w:-?}"
-log "failover 끝: $old → $best ($(elapsed)초). 기존 Primary 되살리기: ./dbctl rejoin $old"
+log "failover 끝: $old → $best ($(elapsed)초). 기존 Primary를 다시 붙이려면: ./dbctl rejoin $old"

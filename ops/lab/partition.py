@@ -79,7 +79,7 @@ def summary(r):
             f"ProxySQL 쪽 성공한 쓰기 {m['acked']}, 유실 {m['lost']}, 쓰기 중단 {m['write_stop_s']}초 / "
             f"기존 Primary 쪽 앱: 분리 뒤 OK {s['acked_after_partition']}건 중 새 Primary에 없는 것 "
             f"{s['acked_after_partition_missing_on_new']}건, STONITH까지 멈춰 있던 요청 {s['hung_until_stonith_s']} / "
-            f"분리가 풀린 뒤 쓰기 가능 노드 {obs['writable_after_heal']}, "
+            f"분리가 풀린 뒤 read_only=0 노드 {obs['writable_after_heal']}, "
             f"ProxySQL 재시작 뒤 6033→{obs['route_6033_after_restart']}, "
             f"기존 Primary 쓰기 차단 {obs['super_read_only_on_old']}")
 

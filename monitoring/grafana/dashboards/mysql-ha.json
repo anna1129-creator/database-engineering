@@ -41,11 +41,11 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "쓰기 가능",
+                  "text": "Primary",
                   "color": "green"
                 },
                 "1": {
-                  "text": "읽기 전용",
+                  "text": "Secondary",
                   "color": "blue"
                 }
               }
@@ -68,7 +68,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "쓰기 가능 노드 수 (1 이어야 정상)",
+      "title": "read_only=0 노드 수 (1이어야 정상)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

@@ -39,7 +39,7 @@ def writable(host):
 def find_primary():
     w = [n for n in NODES if writable(n)]
     if len(w) != 1:
-        sys.exit(f"쓰기 가능 노드가 {len(w)}대: {w}")
+        sys.exit(f"read_only=0 노드가 {len(w)}대: {w}")
     return w[0]
 
 

@@ -2,7 +2,7 @@ node=${1:?usage: rejoin <node> [--after-clone]}
 after_clone=${2:-}
 
 primary=$(current_primary) || true
-[ -n "$primary" ] || die "쓰기 가능한 Primary가 정확히 1대가 아님 → failover를 먼저 실행"
+[ -n "$primary" ] || die "Primary(read_only=0)가 정확히 1대가 아님 → failover를 먼저 실행"
 [ "$primary" != "$node" ] || die "$node: 지금 Primary임"
 alive "$node" || die "$node 접속 불가"
 
@@ -14,7 +14,7 @@ fi
 ro=$(var "$node" read_only); sro=$(var "$node" super_read_only)
 if [ "$ro" != "1" ] || [ "$sro" != "1" ]; then
   q "$node" "SET GLOBAL super_read_only = ON"
-  die "$node: 쓰기 가능 상태로 올라옴(read_only=$ro super_read_only=$sro) → 즉시 잠그고 중단"
+  die "$node: read_only가 꺼진 채 올라옴(read_only=$ro super_read_only=$sro) → 즉시 잠그고 중단"
 fi
 log "$node read_only=1 super_read_only=1"
 
@@ -64,4 +64,4 @@ for i in $(seq 1 30); do
   MYSQL_PWD="$APP_PASSWORD" mysql -h "$PROXYSQL_HOST" -P 6034 -u app --ssl-mode=DISABLED -N -e "SELECT 1" >/dev/null 2>&1 || true
   sleep 0.5
 done
-log "rejoin 끝: $node → Secondary of $primary, ProxySQL reader 상태=$st"
+log "rejoin 끝: $node → ${primary}의 Secondary, ProxySQL reader 상태=$st"

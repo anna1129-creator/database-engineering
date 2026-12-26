@@ -8,8 +8,8 @@
 
 ## 왜 이 순서인가
 
-- **차단(0단계)을 승격보다 먼저** 합니다. 새 Primary가 쓰기를 열기 전에 기존 Primary로 가는 경로가 끊겨 있어야, 두 노드가 동시에 쓰기를 받는 구간이 생기지 않습니다.
-- **semi-sync source를 켠 뒤(3단계), 나머지 Secondary를 붙이고(4단계), 그다음 쓰기를 엽니다(5단계).** semi-sync timeout이 24시간이라, ack할 Secondary가 없는 상태에서 쓰기를 열면 첫 커밋부터 멈추기 때문입니다.
+- **차단(0단계)을 승격보다 먼저** 합니다. 새 Primary의 read_only를 끄기 전에 기존 Primary로 가는 경로가 끊겨 있어야, 두 노드가 동시에 쓰기를 받는 구간이 생기지 않습니다.
+- **semi-sync source를 켠 뒤(3단계), 나머지 Secondary를 붙이고(4단계), 그다음 read_only를 끕니다(5단계).** semi-sync timeout이 24시간이라, ack할 Secondary가 없는 상태에서 read_only를 끄면 첫 커밋부터 멈추기 때문입니다.
 
 ## 0단계: 장애 확인과 기존 Primary 차단
 
@@ -33,7 +33,7 @@ mysql-1에 접속되지 않는데 컨테이너는 살아 있거나(네트워크 
 ./dbctl kill mysql-1
 ```
 
-semi-sync timeout이 24시간이라, 분리된 mysql-1의 커밋은 ack를 기다리며 멈춰 있습니다. 이 커밋이 잠금을 잡고 있어서 잠그기가 실패합니다. 이때 semi-sync를 꺼서 멈춘 커밋을 풀면 그 커밋과 뒤따르는 쓰기가 mysql-1에서만 확정되므로, semi-sync는 끄지 않습니다 ([results.md](results.md) 3장).
+semi-sync timeout이 24시간이라, 분리된 mysql-1의 커밋은 ack를 기다리며 멈춰 있습니다. 이 커밋이 잠금을 잡고 있어서 `super_read_only` 설정이 실패합니다. 이때 semi-sync를 꺼서 멈춘 커밋을 풀면 그 커밋과 뒤따르는 쓰기가 mysql-1에서만 확정되므로, semi-sync는 끄지 않습니다 ([results.md](results.md) 3장).
 
 **다음으로 넘어가는 조건**: ProxySQL `runtime_mysql_servers`에서 mysql-1이 ONLINE이 아님. mysql-1에 접속되면 `@@super_read_only = 1`, 잠그지 못했으면 mysql-1 컨테이너가 멈춰 있음.
 
@@ -66,7 +66,7 @@ SELECT WAIT_FOR_EXECUTED_GTID_SET('<mysql-2의 received>', 20);   -- 0 = 모두 
 
 **다음으로 넘어가는 조건**: 0 반환. 시간이 초과되면 SQL 스레드 상태가 `Replica has read all relay log`인지 확인합니다 (마지막 트랜잭션을 다 받지 못한 경우).
 
-## 3단계: 승격 (쓰기는 아직 닫힌 채)
+## 3단계: 승격 (read_only는 아직 켠 채)
 
 ```sql
 -- mysql-2
@@ -95,7 +95,7 @@ START REPLICA;
 - mysql-3: `Replica_IO_Running = Yes`, `Replica_SQL_Running = Yes`
 - mysql-3에만 있는 트랜잭션 없음: `SELECT GTID_SUBTRACT('<mysql-3 executed>', '<mysql-2 executed>')` = 빈 값
 
-## 5단계: 쓰기 열기와 경로 전환
+## 5단계: read_only 끄기와 경로 전환
 
 ```sql
 -- mysql-2 (ops/open-writes.sh)
@@ -108,9 +108,9 @@ ProxySQL은 1초마다 `read_only`를 확인해 mysql-2를 쓰기 그룹(HG10)�
 
 **완료 확인**: `./dbctl verify` → `RESULT PASS`, `ProxySQL writer(HG10) = mysql-2`.
 
-## 6단계: 기존 Primary 되살리기 (`./dbctl rejoin mysql-1`)
+## 6단계: 기존 Primary 다시 붙이기 (`./dbctl rejoin mysql-1`)
 
-1. `mysql-1`을 기동합니다. 설정 파일의 `read_only=ON`과 PERSIST로 설정한 `super_read_only=ON` 때문에 쓰기 불가 상태로 올라옵니다. 둘 중 하나라도 0이면 즉시 잠그고 멈춥니다.
+1. `mysql-1`을 기동합니다. 설정 파일의 `read_only=ON`과 PERSIST로 설정한 `super_read_only=ON` 때문에 읽기 전용으로 올라옵니다. 둘 중 하나라도 0이면 즉시 잠그고 멈춥니다.
 2. 새 Primary에 없는 트랜잭션을 찾습니다.
    ```sql
    SELECT GTID_SUBTRACT('<mysql-1 executed>', '<mysql-2 executed>');
@@ -122,7 +122,7 @@ ProxySQL은 1초마다 `read_only`를 확인해 mysql-2를 쓰기 그룹(HG10)�
    SET GLOBAL clone_valid_donor_list = 'mysql-2:3306';
    CLONE INSTANCE FROM 'clone'@'mysql-2':3306 IDENTIFIED BY '…' REQUIRE SSL;
    ```
-   `super_read_only`가 켜져 있으면 CLONE이 `ERROR 1290`으로 거부되므로 GLOBAL로만 끕니다. PERSIST로 저장한 값은 ON으로 남아 있어 다시 기동하면 쓰기 불가로 올라옵니다.
+   `super_read_only`가 켜져 있으면 CLONE이 `ERROR 1290`으로 거부되므로 GLOBAL로만 끕니다. PERSIST로 저장한 값은 ON으로 남아 있어 다시 기동하면 `super_read_only=1`로 올라옵니다.
 
    CLONE이 끝나면 mysqld가 스스로 내려갑니다(컨테이너 안에 mysqld를 다시 띄워 줄 프로세스가 없음). `dbctl`이 컨테이너가 멈추기를 기다렸다가 다시 띄우고, 아래 문장을 실행한 뒤 3번을 이어서 진행합니다.
    ```sql

@@ -13,7 +13,7 @@ groups:
         for: 10s
         labels: { severity: critical }
         annotations:
-          summary: "쓰기 가능 노드가 1대가 아님 (0 = 쓰기 불가, 2 이상 = split-brain 위험)"
+          summary: "read_only=0 노드가 1대가 아님 (0대 = 쓰기 불가, 2대 이상 = split-brain 위험)"
 
       - alert: ReplicaThreadStopped
         expr: (mysql_slave_status_replica_io_running == 0 or mysql_slave_status_replica_sql_running == 0) and on(node) mysql_global_variables_read_only == 1
@@ -48,14 +48,14 @@ groups:
         for: 10s
         labels: { severity: critical }
         annotations:
-          summary: "{{ $labels.node }}(Primary) 에 ack 할 Secondary 가 없음 → 다음 커밋부터 멈춤"
+          summary: "{{ $labels.node }}(Primary)에 ack할 Secondary가 없음 → 다음 커밋부터 멈춤"
 
       - alert: SemiSyncNoAckCommits
         expr: increase(mysql_global_status_rpl_semi_sync_source_no_tx[5m]) > 0
         for: 0s
         labels: { severity: warning }
         annotations:
-          summary: "{{ $labels.node }} 에서 ack 없이 확정된 커밋 발생"
+          summary: "{{ $labels.node }}에서 ack 없이 확정된 커밋 발생"
 
       - alert: ConnectionsHigh
         expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8

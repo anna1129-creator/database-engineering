@@ -1,8 +1,8 @@
 # mysql-ha-compose
 
-MySQL 8.4 Primary 1대와 Secondary 2대를 Docker Compose로 띄우고, 복제, 외부 접속, 장애 전환, 유실 측정까지 명령 하나씩으로 확인할 수 있게 만든 저장소입니다.
+MySQL 8.4 Primary 1대와 Secondary 2대를 Docker Compose로 띄우고, 복제, 외부 접속, 장애 전환, 유실 측정을 각각 명령 하나로 확인할 수 있게 만든 저장소입니다.
 
-![ProxySQL로 쓰는 중에 Primary를 강제 종료 → Orchestrator 자동 전환 → 유실 0 확인 → 기존 Primary의 errant를 찾아 CLONE으로 되살림 → verify PASS](docs/demo.gif)
+![ProxySQL로 쓰는 중에 Primary를 강제 종료 → Orchestrator 자동 전환 → 유실 0 확인 → 기존 Primary의 errant를 찾아 CLONE으로 다시 만듦 → verify PASS](docs/demo.gif)
 
 *`./dbctl failover-test`를 실제로 실행한 화면입니다 (1.5배속, 기다리는 구간은 줄였습니다).*
 
@@ -37,7 +37,7 @@ flowchart LR
   PX --> M3[("mysql-3 Secondary")]
   M1 ==>|"GTID, semi-sync"| M2
   M1 ==>|"GTID, semi-sync"| M3
-  ORC["Orchestrator"] -.->|"감시, 자동 전환"| M1
+  ORC["Orchestrator"] -.->|"상태 확인, 자동 전환"| M1
   MON["Prometheus, Grafana"] -.-> M1
 ```
 
@@ -81,7 +81,7 @@ cd mysql-ha-compose
 처음에는 이미지(압축을 푼 크기 약 4GB, 그중 Grafana가 2GB)를 받느라 몇 분 더 걸립니다. 이 PC에서 이미지를 받아 둔 상태로 새 폴더에서 세 번 측정한 시간은 `./dbctl up` 93 ~ 143초였고, 이어서 Primary 강제 종료 → `failover --yes` → `verify` → `rejoin mysql-1` → `verify`까지 합계 2분 43초 ~ 3분 53초였습니다. 마지막에 아래처럼 나오면 끝입니다.
 
 ```
-PASS 쓰기 가능 노드 1대: mysql-1
+PASS Primary 1대 (read_only=0): mysql-1
 PASS mysql-2 IO=Yes SQL=Yes source=mysql-1 lag=0s super_read_only=1
 PASS mysql-3 IO=Yes SQL=Yes source=mysql-1 lag=0s super_read_only=1
 PASS semi-sync status=ON clients=2 timeout=86400000ms
@@ -126,7 +126,7 @@ docker compose stop orchestrator   # 자동 전환을 끄고 수동 절차를 �
 ./dbctl verify
 ```
 
-### 기존 Primary 되살리기
+### 기존 Primary 다시 붙이기 (rejoin)
 
 ```bash
 ./dbctl rejoin mysql-1
@@ -138,7 +138,7 @@ docker compose stop orchestrator   # 자동 전환을 끄고 수동 절차를 �
 
 ```bash
 docker compose start orchestrator
-./dbctl kill <현재 Primary>        # Orchestrator가 감지 → 차단 → 승격 → 쓰기 열기
+./dbctl kill <현재 Primary>        # Orchestrator가 감지 → 차단 → 승격 → read_only 끄기
 ./dbctl status
 ```
 
@@ -149,7 +149,7 @@ docker compose start orchestrator
 ./dbctl failover-test --manual     # 수동 전환
 ```
 
-ProxySQL 6033으로 스레드 4개가 쓰는 중에 Primary를 강제 종료하고, 전환이 끝난 뒤 성공한 쓰기가 새 Primary에 모두 있는지 확인합니다. 끝나면 기존 Primary를 되살리고 `verify`까지 실행합니다.
+ProxySQL 6033으로 스레드 4개가 쓰는 중에 Primary를 강제 종료하고, 전환이 끝난 뒤 성공한 쓰기가 새 Primary에 모두 있는지 확인합니다. 끝나면 기존 Primary를 Secondary로 다시 붙이고 `verify`까지 실행합니다.
 
 측정 결과 (이 PC, 18회):
 
@@ -176,7 +176,7 @@ in-doubt는 클라이언트가 오류를 받아 커밋됐는지 알 수 없는 �
 - **짧은 끊김**: `replica_net_timeout`을 5초로 줄이면 오래 끊긴 경우의 쓰기 중단 시간이 6.1초 줄었지만, 8초가 안 되는 끊김에도 자동 전환이 일어나서 10초로 두었습니다.
 - **ProxySQL 장애**: 재시작 정책으로 쓰기 중단 시간 2.6 ~ 7.78초(3회), 유실 0건이었습니다. 차단(`OFFLINE_HARD`)은 ProxySQL이 재시작해도 남도록 디스크에도 저장합니다.
 
-시험이 끝나면 필요할 때 기존 Primary를 되살리고 `verify`까지 실행합니다. 자세한 내용은 [docs/results.md](docs/results.md) 3 ~ 5장에 있습니다.
+시험이 끝나면 필요할 때 기존 Primary를 다시 붙이고 `verify`까지 실행합니다. 자세한 내용은 [docs/results.md](docs/results.md) 3 ~ 5장에 있습니다.
 
 ## 6. 유실 예측 실험
 
@@ -195,7 +195,7 @@ in-doubt는 클라이언트가 오류를 받아 커밋됐는지 알 수 없는 �
 | Prometheus 알림 | http://127.0.0.1:9090/alerts |
 | Orchestrator | http://127.0.0.1:3000 |
 
-Grafana 첫 화면에 `MySQL HA` 대시보드가 자동으로 열립니다. 노드 역할, 쓰기 가능 노드 수, 복제 스레드, 지연, semi-sync, 쿼리, 연결 수, ProxySQL 서버 상태를 한 화면에서 볼 수 있습니다. 알림 기준은 [docs/architecture.md](docs/architecture.md) 9장에 있습니다.
+Grafana 첫 화면에 `MySQL HA` 대시보드가 자동으로 열립니다. 노드 역할, read_only=0 노드 수, 복제 스레드, 지연, semi-sync, 쿼리, 연결 수, ProxySQL 서버 상태를 한 화면에서 볼 수 있습니다. 알림 기준은 [docs/architecture.md](docs/architecture.md) 9장에 있습니다.
 
 알림이 실제로 뜨는지 확인하려면 Secondary 한 대의 복제를 멈춥니다. 이 PC에서는 37초 뒤 `ReplicaThreadStopped` 알림이 firing 상태가 되었고, 복제를 다시 시작하자 사라졌습니다.
 
@@ -219,4 +219,4 @@ Grafana 첫 화면에 `MySQL HA` 대시보드가 자동으로 열립니다. 노�
 | 설정을 바꿨는데 반영되지 않음 | MySQL 초기화는 빈 볼륨에서만 실행됩니다. `./dbctl down` 후 `./dbctl up` |
 | `docker compose`가 없음 | Compose v2가 필요합니다 (`docker-compose` v1은 지원하지 않습니다) |
 | 쓰기가 멈춤 | Secondary 2대가 모두 ack하지 못하면 semi-sync timeout(24시간) 동안 커밋이 기다립니다. `./dbctl status`로 Secondary를 확인합니다 |
-| WSL에서 한동안 터미널을 모두 닫았더니 컨테이너가 모두 꺼짐 | WSL이 사용하지 않는 배포판을 멈추기 때문입니다. `./dbctl up`을 다시 실행하면 모든 노드가 read_only로 올라온 상태에서 복제 맨 위 노드의 쓰기를 다시 열고 `verify`까지 실행합니다. PC를 재시작한 뒤에도 같습니다 |
+| WSL에서 한동안 터미널을 모두 닫았더니 컨테이너가 모두 꺼짐 | WSL이 사용하지 않는 배포판을 멈추기 때문입니다. `./dbctl up`을 다시 실행하면 모든 노드가 read_only로 올라온 상태에서 복제 맨 위 노드의 read_only를 다시 끄고 `verify`까지 실행합니다. PC를 재시작한 뒤에도 같습니다 |

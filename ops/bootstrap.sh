@@ -16,7 +16,7 @@ done
 if [ "$configured" = "1" ]; then
   w=$(writable_nodes)
   if [ -n "$w" ]; then
-    log "이미 구성됨 (쓰기 노드 $w) → bootstrap 건너뜀"
+    log "이미 구성됨 (Primary $w) → bootstrap 건너뜀"
     exit 0
   fi
   roots=""
@@ -24,15 +24,15 @@ if [ "$configured" = "1" ]; then
     [ -z "$(replica_field "$n" Source_Host)" ] && roots="$roots $n"
   done
   set -- $roots
-  [ "$#" = "1" ] || die "모든 노드가 read_only인데 복제 맨 위(Source 없음) 노드가 $#대:$roots → 어느 쪽을 열지 정할 수 없음 (되살리지 않은 기존 Primary가 있는지 확인)"
+  [ "$#" = "1" ] || die "모든 노드가 read_only인데 복제 맨 위(Source 없음) 노드가 $#대:$roots → 어느 노드의 read_only를 끌지 정할 수 없음 (아직 다시 붙이지 않은 기존 Primary가 있는지 확인)"
   root=$1
   for n in $(others "$root"); do
     src=$(replica_field "$n" Source_Host)
-    [ "$src" = "$root" ] || die "${n}의 Source가 '$src' (기대 $root) → 자동으로 열지 않음"
+    [ "$src" = "$root" ] || die "${n}의 Source가 '$src' (기대 $root) → read_only를 자동으로 끄지 않음"
     extra=$(gtid_subtract "$(gtid_executed "$n")" "$(gtid_executed "$root")" "$root")
-    [ -z "$extra" ] || die "${n}에 ${root}에 없는 트랜잭션이 있음: $extra → 자동으로 열지 않음"
+    [ -z "$extra" ] || die "${n}에 ${root}에 없는 트랜잭션이 있음: $extra → read_only를 자동으로 끄지 않음"
   done
-  log "이미 구성됨, 쓰기 노드 0대 (전체 재시작 뒤 모두 read_only로 올라옴) → 복제 맨 위 노드 ${root}의 쓰기를 다시 엶 (나머지 노드는 모두 이 노드를 따라가고, 이 노드에 없는 트랜잭션도 없음)"
+  log "이미 구성됨, read_only=0 노드 0대 (전체 재시작 뒤 모두 read_only로 올라옴) → 복제 맨 위 노드 ${root}의 read_only를 다시 끔 (나머지 노드는 모두 이 노드를 따라가고, 이 노드에 없는 트랜잭션도 없음)"
   . "$OPS_DIR/open-writes.sh" "$root"
   exit 0
 fi
@@ -73,7 +73,7 @@ CREATE USER IF NOT EXISTS 'clone'@'$DB_ACCOUNT_HOST' IDENTIFIED BY '$CLONE_PASSW
 GRANT BACKUP_ADMIN ON *.* TO 'clone'@'$DB_ACCOUNT_HOST';
 "
 
-log "2/5 모든 노드: super_read_only를 PERSIST로 설정 (재시작해도 쓰기 잠김)"
+log "2/5 모든 노드: super_read_only를 PERSIST로 설정 (재시작해도 유지)"
 for n in $NODES; do q "$n" "SET PERSIST super_read_only = ON"; done
 
 log "3/5 Secondary를 ${PRIMARY}에 연결 (GTID auto-position, SSL)"
@@ -89,6 +89,6 @@ for n in $(others "$PRIMARY"); do
   wait_gtid "$n" "$target" 60 || die "$n: ${PRIMARY}의 GTID를 60초 안에 따라오지 못함"
 done
 
-log "5/5 $PRIMARY 쓰기 열기 (semi-sync 확인 뒤)"
+log "5/5 $PRIMARY read_only 끄기 (semi-sync 확인 뒤)"
 . "$OPS_DIR/open-writes.sh" "$PRIMARY"
 log "bootstrap OK (Primary=$PRIMARY)"

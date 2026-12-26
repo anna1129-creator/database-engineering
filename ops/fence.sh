@@ -7,7 +7,7 @@ if pq "SAVE MYSQL SERVERS FROM RUNTIME;
        SAVE MYSQL SERVERS TO DISK;"; then
   log "fence $node: ProxySQL에서 OFFLINE_HARD로 바꿈 (이 노드로 가는 경로를 끊고, ProxySQL이 재시작돼도 남도록 디스크에도 저장)"
 else
-  log "fence $node: ProxySQL 관리 포트 접속 실패 — read_only 감시에 맡김"
+  log "fence $node: ProxySQL 관리 포트 접속 실패 — ProxySQL의 read_only 확인에 맡김"
 fi
 
 if alive "$node"; then

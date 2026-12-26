@@ -6,15 +6,15 @@ writers=$(writable_nodes)
 count=$(echo "$writers" | grep -c . || true)
 if [ "$count" = "1" ]; then
   primary=$writers
-  pass "쓰기 가능 노드 1대: $primary"
+  pass "Primary 1대 (read_only=0): $primary"
 else
-  fail "쓰기 가능 노드가 ${count}대 (${writers//$'\n'/ }) — 정확히 1대여야 함"
+  fail "read_only=0 노드가 ${count}대 (${writers//$'\n'/ }) — 정확히 1대여야 함"
   echo "RESULT FAIL"; exit 1
 fi
 
 for n in $NODES; do
   [ "$n" = "$primary" ] && continue
-  if ! alive "$n"; then printf 'WARN %s\n' "$n 접속 불가 (꺼져 있음 → 되살리려면 ./dbctl rejoin $n)"; continue; fi
+  if ! alive "$n"; then printf 'WARN %s\n' "$n 접속 불가 (꺼져 있음 → 다시 붙이려면 ./dbctl rejoin $n)"; continue; fi
   io=$(replica_field "$n" Replica_IO_Running)
   sql=$(replica_field "$n" Replica_SQL_Running)
   src=$(replica_field "$n" Source_Host)

@@ -163,7 +163,7 @@ cmd_failover_test() {
     die "failover-test 실패 (rc=$rc) — ./dbctl status로 상태를 확인한 뒤 ./dbctl rejoin $old"
   fi
   tools lab timeline --run-id "$id" --kind failover | sed 's/^/    /' || true
-  say "기존 Primary($old) 되살리기"
+  say "기존 Primary($old)를 Secondary로 다시 붙이기"
   cmd_rejoin "$old"
   if [ "$mode" = "manual" ]; then
     docker compose start orchestrator >/dev/null 2>&1 || true
@@ -292,7 +292,7 @@ cmd_partition_test() {
   save_logs "$since" "results/partition/run-$(printf %04d "$id")-logs.txt"
   [ "$rc" = "0" ] || die "partition-test 실패 (rc=$rc) — 분리는 풀었음. ./dbctl status로 상태 확인"
   tools lab timeline --run-id "$id" --kind partition | sed 's/^/    /' || true
-  say "기존 Primary($old) 되살리기 (STONITH로 꺼 둔 상태)"
+  say "기존 Primary($old)를 Secondary로 다시 붙이기 (STONITH로 꺼 둔 상태)"
   cmd_rejoin "$old"
   tools verify
 }
@@ -334,7 +334,7 @@ cmd_blip_test() {
   save_logs "$since" "results/blip/run-$(printf %04d "$id")-logs.txt"
   [ "$rc" = "0" ] || die "blip-test 실패 (rc=$rc) — 분리는 풀었음. ./dbctl status로 상태 확인"
   if [ "$(docker inspect -f '{{.State.Running}}' "$cid" 2>/dev/null)" != "true" ]; then
-    say "자동 전환이 일어나 기존 Primary($old)를 STONITH로 껐으므로 Secondary로 되살림"
+    say "자동 전환이 일어나 기존 Primary($old)를 STONITH로 껐으므로 Secondary로 다시 붙임"
     cmd_rejoin "$old"
   fi
   tools verify
@@ -366,7 +366,7 @@ usage: ./dbctl <command>
   verify             복제, semi-sync, 쓰기 전파, errant, ProxySQL 경로 확인
   status             노드별 역할, 복제 상태, GTID
   failover [--yes]   수동 전환 (가장 앞선 Secondary 승격)
-  rejoin <node>      기존 Primary를 Secondary로 되살림 (errant가 있으면 CLONE)
+  rejoin <node>      기존 Primary를 Secondary로 다시 붙임 (errant가 있으면 CLONE)
   kill <node>        노드 강제 종료 (SIGKILL)
   lab [--quick]      유실 예측 실험
   failover-test [--manual]  ProxySQL로 쓰는 중에 Primary를 강제 종료하고 전환 → 유실, 쓰기 중단 시간 측정
