@@ -6,6 +6,16 @@ MySQL 8.4 Primary 1대와 Secondary 2대를 Docker Compose로 띄우고, 복제,
 
 *`./dbctl failover-test`를 실제로 실행한 화면입니다 (1.5배속, 기다리는 구간은 줄였습니다).*
 
+**빠르게 확인하기** (저장소 폴더 안에서 실행합니다. 준비물은 [1. 준비물](#1-준비물)에 있습니다)
+
+```bash
+./dbctl up              # 띄우고 복제까지 확인 (RESULT PASS가 나오면 성공)
+./dbctl failover-test   # 쓰는 중에 Primary 강제 종료 → 자동 전환 → 유실 확인
+./dbctl down            # 컨테이너와 볼륨을 모두 지움
+```
+
+처음 실행할 때는 이미지(약 4GB)를 받느라 몇 분 더 걸립니다. 이 PC에서 이미지를 받아 둔 상태로는 `./dbctl up`이 2분 안팎, `./dbctl failover-test`가 1분 30초 안팎 걸렸습니다. 압축 파일로 받은 경우와 Windows에서 실행하는 방법은 [2. 빠른 시작](#2-빠른-시작)에 있습니다.
+
 ## 핵심 내용
 
 **"semi-sync라서 유실이 없다"를 글로 설명하는 대신, 유실 건수를 먼저 계산하고 Primary를 실제로 강제 종료해 예측이 맞는지 확인했습니다.**
@@ -21,7 +31,7 @@ async 복제에서 Primary가 통째로 사라지면 잃는 커밋 수는 *초�
 
 - async 유실은 λ×D로 예측할 수 있었습니다 (측정/예측 비율 0.67 ~ 1.23, 1000ms 3회 합계는 예측 394.6건, 측정 398건).
 - semi-sync는 유실이 없었고, 대신 주입한 지연만큼 커밋 지연이 늘었습니다.
-- `Seconds_Behind_Source`는 유실이 0건인 회차와 264건인 회차 모두 4 ~ 7초여서 유실 위험을 보여 주지 못했습니다.
+- `Seconds_Behind_Source`는 async 9회에서 유실이 0건이든 264건이든 4 ~ 7초여서 유실 위험을 보여 주지 못했습니다.
 
 **전환 시간(RTO)도 단계별로 나눠 측정했습니다.** 모든 컨테이너 로그의 시각을 한 줄로 맞춰 보니, 남은 Secondary가 없어진 Primary의 컨테이너 이름을 DNS로 조회하느라 한 번에 약 8초씩 멈추는 구간이 가장 길었습니다. MySQL 컨테이너에 DNS 옵션(`dns_opt`)을 넣어, 자동 전환의 쓰기 중단 시간을 14.75 ~ 26.2초(10회)에서 11.02 ~ 12.41초(3회)로 줄였습니다.
 
@@ -62,9 +72,19 @@ flowchart LR
 | CPU | amd64에서 실행해 확인했습니다. 사용하는 이미지 5종(MySQL, ProxySQL, Prometheus, mysqld_exporter, Grafana)은 arm64 이미지도 제공되고, Orchestrator는 CPU에 맞는 바이너리를 받아 빌드합니다 |
 | 포트 | 외부: 6033, 6034 / 127.0.0.1: 6032, 13306~13308, 3000, 9090, 3001. 겹치면 `.env`에서 바꿉니다 |
 
-`./dbctl doctor`로 Docker와 포트를 한 번에 점검할 수 있습니다.
+`./dbctl doctor`로 Docker, 포트, 설정 파일 권한을 한 번에 점검할 수 있습니다.
 
 ## 2. 빠른 시작
+
+압축 파일로 받은 경우:
+
+```bash
+unzip mysql-ha-compose.zip
+cd mysql-ha-compose
+./dbctl up
+```
+
+GitHub에서 받는 경우:
 
 ```bash
 git clone https://github.com/anna1129-creator/database-engineering.git mysql-ha-compose
@@ -72,13 +92,19 @@ cd mysql-ha-compose
 ./dbctl up
 ```
 
+- Windows에서는 WSL2 안의 리눅스 폴더(예: `~`)에서 풀고 실행합니다. 내려받은 파일은 `cp /mnt/c/Users/<사용자 이름>/Downloads/mysql-ha-compose.zip ~/`로 옮길 수 있고, `unzip`이 없으면 `sudo apt install unzip`으로 설치합니다. `C:` 드라이브 폴더에서는 모든 파일이 누구나 쓸 수 있는 권한(777)으로 보여 MySQL이 설정 파일을 무시하므로, `./dbctl up`이 시작하기 전에 멈춥니다.
+- `Permission denied`가 나오면 `chmod +x dbctl ops/ops`를 실행합니다.
+- 문서의 구성도(Mermaid)는 GitHub 화면에서 그림으로 보입니다.
+
 `./dbctl up`이 하는 일:
 1. `.env`가 없으면 `.env.example` 파일을 복사하고, 비어 있는 비밀번호를 무작위 32자로 채웁니다.
-2. 도구 이미지(`mysql-ha-tools:local`)를 빌드합니다.
-3. MySQL 3대를 띄우고 복제, semi-sync, 계정을 구성합니다.
-4. ProxySQL, Orchestrator, 모니터링을 띄우고 `verify`를 실행합니다.
+2. 설정 파일 권한을 확인하고, `.env`에 적힌 포트를 다른 프로그램이 쓰고 있지 않은지 확인합니다. 문제가 있으면 아무것도 띄우지 않고 멈춥니다. 이미 띄운 상태에서 다시 실행할 때는 포트 확인을 건너뜁니다.
+3. 도구 이미지(`mysql-ha-tools:local`)를 빌드합니다.
+4. MySQL 3대를 띄우고 복제, semi-sync, 계정을 구성합니다.
+5. ProxySQL, Orchestrator, 모니터링을 띄우고 `verify`를 실행합니다.
+6. 접속 주소와 다음에 실행해 볼 명령을 보여 줍니다.
 
-처음에는 이미지(압축을 푼 크기 약 4GB, 그중 Grafana가 2GB)를 받느라 몇 분 더 걸립니다. 이 PC에서 이미지를 받아 둔 상태로 새 폴더에서 세 번 측정한 시간은 `./dbctl up` 93 ~ 143초였고, 이어서 Primary 강제 종료 → `failover --yes` → `verify` → `rejoin mysql-1` → `verify`까지 합계 2분 43초 ~ 3분 53초였습니다. 마지막에 아래처럼 나오면 끝입니다.
+처음에는 이미지(압축을 푼 크기 약 4GB, 그중 Grafana가 2GB)를 받느라 몇 분 더 걸립니다. 이 PC에서 이미지를 받아 둔 상태로 새 폴더에서 세 번 측정한 시간은 `./dbctl up` 93 ~ 143초였고, 이어서 Primary 강제 종료 → `failover --yes` → `verify` → `rejoin mysql-1` → `verify`까지 합계 2분 43초 ~ 3분 53초였습니다. `verify`가 아래처럼 `RESULT PASS`로 끝나면 성공이고, 그 아래에 접속 주소와 다음에 실행해 볼 명령이 나옵니다.
 
 ```
 PASS Primary 1대 (read_only=0): mysql-1
@@ -113,7 +139,14 @@ mysql -h 127.0.0.1 -P 6033 -u app -p appdb -e "INSERT INTO demo (msg) VALUES ('h
 mysql -h 127.0.0.1 -P 6034 -u app -p appdb -e "SELECT @@hostname, COUNT(*) FROM demo"
 ```
 
-PC에 mysql 클라이언트가 없으면 `./dbctl sql mysql-1`로 컨테이너 안의 클라이언트를 씁니다. 다른 PC에서 접속할 때는 `127.0.0.1` 대신 이 PC의 주소를 씁니다(6033과 6034만 열려 있습니다).
+PC에 mysql 클라이언트가 없으면 MySQL 이미지 안의 클라이언트로 같은 포트에 접속합니다.
+
+```bash
+docker run --rm -it --add-host=host.docker.internal:host-gateway mysql:8.4.13-oraclelinux9 \
+  mysql -h host.docker.internal -P 6033 -u app -p appdb
+```
+
+다른 PC에서 접속할 때는 `127.0.0.1` 대신 이 PC의 주소를 씁니다(6033과 6034만 열려 있습니다). 노드에 관리자 계정으로 직접 들어가려면 `./dbctl sql mysql-1`을 씁니다.
 
 ## 5. 장애 전환
 
@@ -172,7 +205,7 @@ in-doubt는 클라이언트가 오류를 받아 커밋됐는지 알 수 없는 �
 ./dbctl proxysql-crash-test                     # ProxySQL을 강제 종료하고 재시작 정책으로 복구
 ```
 
-- **분리**: timeout이 1초면 분리된 기존 Primary가 직접 접속한 앱의 쓰기를 계속 받아, OK를 받은 7,267 ~ 9,614건(3회)이 새 Primary에 없었습니다. 24시간이면 0건(2회)이었고, 대신 멈춘 커밋 때문에 기존 Primary를 잠글 수 없어 강제 종료했습니다.
+- **분리**: timeout이 1초면 분리된 기존 Primary가 직접 접속한 앱의 쓰기를 계속 받아, OK를 받은 쓰기 중 7,267 ~ 9,613건(3회)이 새 Primary에 없었습니다. 24시간이면 0건(2회)이었고, 대신 멈춘 커밋 때문에 기존 Primary를 잠글 수 없어 강제 종료했습니다.
 - **짧은 끊김**: `replica_net_timeout`을 5초로 줄이면 오래 끊긴 경우의 쓰기 중단 시간이 6.1초 줄었지만, 8초가 안 되는 끊김에도 자동 전환이 일어나서 10초로 두었습니다.
 - **ProxySQL 장애**: 재시작 정책으로 쓰기 중단 시간 2.6 ~ 7.78초(3회), 유실 0건이었습니다. 차단(`OFFLINE_HARD`)은 ProxySQL이 재시작해도 남도록 디스크에도 저장합니다.
 
@@ -214,7 +247,8 @@ Grafana 첫 화면에 `MySQL HA` 대시보드가 자동으로 열립니다. 노�
 
 | 증상 | 원인과 해결 |
 |---|---|
-| `port is already allocated` | 다른 프로그램이 포트를 쓰고 있습니다. `.env`에서 포트를 바꿉니다 |
+| `이미 사용 중인 포트`로 멈춤, `port is already allocated` | 다른 프로그램이 포트를 쓰고 있습니다. 메시지에 나온 `.env` 항목의 포트를 다른 번호로 바꿉니다 |
+| `설정 파일을 누구나 쓸 수 있어서`로 멈춤 | Windows 폴더(`C:` 드라이브 등)에 풀어 모든 파일이 777로 보이는 경우입니다. WSL 안의 리눅스 폴더(예: `~`)에 다시 풀어서 실행합니다. 리눅스나 macOS라면 `chmod o-w mysql/conf.d/*.cnf`로도 됩니다 |
 | `Pool overlaps with other one on this address space` | 172.30.0.0/24가 VPN 등과 겹칩니다. `.env`의 `DB_SUBNET`, `DB_IP_RANGE`, `DB_GATEWAY`, `DB_ACCOUNT_HOST`를 함께 바꿉니다 |
 | 설정을 바꿨는데 반영되지 않음 | MySQL 초기화는 빈 볼륨에서만 실행됩니다. `./dbctl down` 후 `./dbctl up` |
 | `docker compose`가 없음 | Compose v2가 필요합니다 (`docker-compose` v1은 지원하지 않습니다) |

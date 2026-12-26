@@ -54,7 +54,7 @@ flowchart LR
 | grafana | `grafana/grafana:13.4.0` | 512MiB | 대시보드 |
 | tools (필요할 때만) | `mysql-ha-tools:local` | 256MiB | 운영 스크립트(`ops/`) 실행, 유실 측정 |
 
-운영 스크립트는 호스트가 아니라 `tools` 컨테이너 안에서 실행됩니다. 채점 환경(Linux, macOS)마다 bash, sed, date 버전이 달라 생기는 문제를 피하고, Orchestrator의 hook도 같은 스크립트를 쓰게 하기 위해서입니다. 호스트의 `dbctl`은 `docker` 명령 실행과 `.env` 준비만 합니다.
+운영 스크립트는 호스트가 아니라 `tools` 컨테이너 안에서 실행됩니다. 채점 환경(Linux, macOS)마다 bash, sed, date 버전이 달라 생기는 문제를 피하고, Orchestrator의 hook도 같은 스크립트를 쓰게 하기 위해서입니다. 호스트의 `dbctl`은 `.env` 준비, 시작 전 검사(설정 파일 권한, 포트), `docker` 명령 실행만 합니다.
 
 ## 3. 결정과 트레이드오프
 
@@ -126,7 +126,7 @@ sequenceDiagram
 | semi-sync가 async로 떨어진 뒤 Primary 장애 | **있음** | timeout 뒤에는 Primary 혼자 커밋을 확정합니다 | timeout 24시간, Secondary 2대, `Rpl_semi_sync_source_status`와 `no_tx` 알림 |
 | async로 운영 중 Primary 호스트 장애 | **있음** (대략 *초당 성공한 쓰기 × 커밋이 아직 Primary에 머무는 시간*) | Secondary에 도착하기 전의 커밋이 사라집니다 | semi-sync 사용. 유실 예측 실험에서 지연 1000ms일 때 64 ~ 264건을 잃었고, 측정값이 예측(λ×D)의 0.67 ~ 1.23배 안에 들었습니다 |
 | Primary와 ack한 Secondary가 같이 디스크를 잃음 | **있음** | ack한 Secondary에만 있던 커밋이 사라집니다 | 이 저장소는 PC 한 대라 막지 못합니다. 운영에서는 장애 도메인(호스트, 랙, AZ) 분리, binlog 원격 보관, `wait_for_replica_count=2`로 줄입니다 |
-| 네트워크 분리로 기존 Primary가 계속 쓰기를 받음 | timeout이 짧으면 **있음** (split-brain) | 기존 Primary 쪽에서 확정된 커밋이 새 Primary 쪽에 없습니다 | 승격보다 차단을 먼저 (ProxySQL `OFFLINE_HARD`, 접속되면 `super_read_only`), 24시간 timeout으로 기존 Primary 쪽 커밋이 ack 대기에서 멈춤, DB 포트는 127.0.0.1에만 열기. 분리 시험에서 timeout 1초는 기존 Primary에 직접 접속한 앱의 쓰기 7,267 ~ 9,614건을 잃었고(3회), 24시간은 0건이었습니다(2회) |
+| 네트워크 분리로 기존 Primary가 계속 쓰기를 받음 | timeout이 짧으면 **있음** (split-brain) | 기존 Primary 쪽에서 확정된 커밋이 새 Primary 쪽에 없습니다 | 승격보다 차단을 먼저 (ProxySQL `OFFLINE_HARD`, 접속되면 `super_read_only`), 24시간 timeout으로 기존 Primary 쪽 커밋이 ack 대기에서 멈춤, DB 포트는 127.0.0.1에만 열기. 분리 시험에서 timeout 1초는 기존 Primary에 직접 접속한 앱의 쓰기 7,267 ~ 9,613건을 잃었고(3회), 24시간은 0건이었습니다(2회) |
 | 멈춘 기존 Primary의 semi-sync를 꺼서 커밋을 풂 | **있음** | 멈춰 있던 커밋과 그 뒤의 쓰기가 기존 Primary에서만 확정됩니다 (분리 시험에서 1,301건) | 풀지 않고 강제 종료(STONITH)합니다 ([runbook](runbook-failover.md) 0단계) |
 | ProxySQL 재시작으로 차단이 풀림 | **있음** | 차단을 메모리에만 적용하면, 재시작한 ProxySQL이 디스크의 설정을 읽어 기존 Primary를 다시 writer로 씁니다 (분리 시험 57회에서 327건) | `ops/fence.sh`가 `SAVE MYSQL SERVERS TO DISK`까지 실행합니다. 고친 뒤 5회는 재시작한 뒤에도 쓰기가 모두 새 Primary로 갔습니다 |
 | 잘못된 DELETE가 그대로 복제됨 | **있음** | 복제는 백업이 아닙니다 | 이 저장소 범위 밖입니다. 백업 + binlog 시점 복구, 지연 Secondary로 대응합니다 |
