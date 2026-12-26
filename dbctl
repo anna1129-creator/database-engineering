@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 
 NODES="mysql-1 mysql-2 mysql-3"
 PASSWORD_KEYS="MYSQL_ROOT_PASSWORD ADMIN_PASSWORD REPL_PASSWORD APP_PASSWORD MONITOR_PASSWORD ORC_PASSWORD CLONE_PASSWORD PROXYSQL_ADMIN_PASSWORD GRAFANA_ADMIN_PASSWORD"
+PORT_KEYS="PROXYSQL_RW_PORT:6033 PROXYSQL_RO_PORT:6034 PROXYSQL_ADMIN_PORT:6032 MYSQL1_PORT:13306 MYSQL2_PORT:13307 MYSQL3_PORT:13308 ORCHESTRATOR_PORT:3000 PROMETHEUS_PORT:9090 GRAFANA_PORT:3001"
 
 say() { printf '==> %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -32,6 +33,49 @@ ensure_env() {
     fi
   done
   chmod 600 .env
+}
+
+env_get() {
+  local v
+  v=$(grep "^$1=" .env 2>/dev/null | tail -n 1 | cut -d= -f2-) || v=""
+  printf '%s' "${v:-$2}"
+}
+
+port_busy() {
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
+
+conf_world_writable() {
+  find mysql/conf.d -name '*.cnf' -perm -0002 2>/dev/null || true
+}
+
+preflight() {
+  local kv key port busy=""
+  [ -z "$(conf_world_writable)" ] || die "mysql/conf.d의 설정 파일을 누구나 쓸 수 있어서 MySQL이 이 설정을 무시합니다. Windows 폴더(C: 드라이브 등)에 풀었다면 WSL 안의 리눅스 폴더(예: ~)에 다시 풀어서 실행하세요"
+  [ -z "$(docker compose ps -q 2>/dev/null)" ] || return 0
+  for kv in $PORT_KEYS; do
+    key=${kv%%:*}
+    port=$(env_get "$key" "${kv#*:}")
+    if port_busy "$port"; then
+      busy="$busy $key=$port"
+    fi
+  done
+  [ -z "$busy" ] || die "이미 사용 중인 포트:$busy → .env에서 다른 번호로 바꾼 뒤 다시 실행하세요"
+}
+
+next_steps() {
+  cat <<EOF
+
+==> 다음 단계
+  자동 전환 시험:   ./dbctl failover-test
+  상태 보기:        ./dbctl status
+  앱 접속:          mysql -h 127.0.0.1 -P $(env_get PROXYSQL_RW_PORT 6033) -u app -p appdb   (읽기는 -P $(env_get PROXYSQL_RO_PORT 6034), mysql 클라이언트가 없으면 README 4장)
+  Grafana:          http://127.0.0.1:$(env_get GRAFANA_PORT 3001)   (아이디 admin)
+  Orchestrator:     http://127.0.0.1:$(env_get ORCHESTRATOR_PORT 3000)
+  Prometheus 알림:  http://127.0.0.1:$(env_get PROMETHEUS_PORT 9090)/alerts
+  비밀번호 보기:    grep -E '^(APP|GRAFANA_ADMIN)_PASSWORD=' .env
+  정리:             ./dbctl down   (컨테이너와 볼륨을 모두 지움)
+EOF
 }
 
 QUIET=
@@ -83,6 +127,7 @@ wait_healthy() {
 cmd_up() {
   check_docker
   ensure_env
+  preflight
   mkdir -p results
   say "도구 이미지 빌드 (orchestrator, 측정 도구)"
   docker compose build tools
@@ -95,6 +140,7 @@ cmd_up() {
   docker compose up -d --wait
   say "확인"
   tools verify
+  next_steps
 }
 
 cmd_down() {
@@ -349,14 +395,21 @@ cmd_doctor() {
   check_docker
   docker compose version
   docker info --format 'Docker {{.ServerVersion}}, CPU {{.NCPU}}, 메모리 {{.MemTotal}} bytes, {{.OSType}}/{{.Architecture}}'
-  local port
-  for port in 6033 6034 6032 13306 13307 13308 3000 9090 3001; do
-    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
-      echo "포트 $port: 이미 사용 중 (이 프로젝트가 쓰는 것이 아니면 .env에서 바꾸세요)"
+  local kv key port
+  for kv in $PORT_KEYS; do
+    key=${kv%%:*}
+    port=$(env_get "$key" "${kv#*:}")
+    if port_busy "$port"; then
+      echo "포트 $port ($key): 이미 사용 중 (이 프로젝트가 쓰는 것이 아니면 .env에서 바꾸세요)"
     else
-      echo "포트 $port: 비어 있음"
+      echo "포트 $port ($key): 비어 있음"
     fi
   done
+  if [ -n "$(conf_world_writable)" ]; then
+    echo "설정 파일 권한: 누구나 쓸 수 있음 (MySQL이 무시합니다. WSL 안의 리눅스 폴더에 다시 풀어서 실행하세요)"
+  else
+    echo "설정 파일 권한: 정상"
+  fi
 }
 
 usage() {
